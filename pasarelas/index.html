@@ -356,15 +356,16 @@ textarea.inp{min-height:84px;resize:vertical}
     var body = "";
     if (S.tab === "operar") body = S.pasarela ? vistaPasarela() : vistaInicio();
     else if (S.tab === "planilla") body = vistaPlanilla();
-    else if (S.tab === "stats") body = vistaStats();
+    else if (S.tab === "stats" && jefe()) body = vistaStats();
     else if (S.tab === "vuelos") body = vistaVuelos();
+    else if (S.tab === "stats") { S.tab = "operar"; body = S.pasarela ? vistaPasarela() : vistaInicio(); }
     else body = vistaMas();
     var d = parseL(S.data.ahora || fmtL(new Date()));
     var saludo = d && d.getHours() < 12 ? "Buen día" : d && d.getHours() < 20 ? "Buenas tardes" : "Buenas noches";
     var head = '<header class="top no-print"><div class="top__row"><div class="top__brand">' + LOGO_H + '<span class="top__app">Pasarelas BRC</span></div>' +
       '<div class="top__me"><div class="avatar">' + esc(y.iniciales) + "</div></div></div>" +
       (S.tab === "operar" && !S.pasarela ? '<p class="top__hello">' + saludo + ", " + esc(String(y.nombre).split(" ")[0]) + '</p><p class="top__date">' + esc(cap(fmtFechaLarga(hoy()))) + " · Aeropuerto Bariloche</p>" : "") + "</header>";
-    var nav = '<nav class="nav no-print">' + [["operar", "Operar", IC.op], ["planilla", "Planilla", IC.sheet], ["stats", "Estadísticas", IC.stats], ["vuelos", "Vuelos", IC.plane], ["mas", "Más", IC.more]].map(function (n) {
+    var nav = '<nav class="nav no-print">' + [["operar", "Operar", IC.op], ["planilla", "Planilla", IC.sheet], ["stats", "Estadísticas", IC.stats], ["vuelos", "Vuelos", IC.plane], ["mas", "Más", IC.more]].filter(function (n) { return n[0] !== "stats" || jefe(); }).map(function (n) {
       return '<button data-tab="' + n[0] + '" aria-current="' + (S.tab === n[0]) + '">' + n[2] + "<span>" + n[1] + "</span></button>";
     }).join("") + "</nav>";
     app.innerHTML = '<div class="app">' + head + '<main class="wrap">' + body + "</main>" + nav + "</div>";
