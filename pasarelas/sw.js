@@ -1,4 +1,4 @@
-var C = "pasarelas-brc-1798316160";
+var C = "pasarelas-brc-1798318970";
 var ARCH = ["./", "index.html", "lib/jsqr.js", "lib/qrcode.js", "icon.png", "manifest.json"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(C).then(function (c) { return c.addAll(ARCH); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });

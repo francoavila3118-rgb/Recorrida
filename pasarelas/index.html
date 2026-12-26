@@ -333,6 +333,7 @@ textarea.inp{min-height:84px;resize:vertical}
     });
   }
   /* ---------- radar de aproximación (ADS-B) ---------- */
+  var RADAR_ON = false; // se activa cuando haya datos de TAMS ("en zona")
   var RADAR = { lista: null, avisados: {}, t: 0 };
   function vistaRadar() {
     var l = RADAR.lista;
@@ -529,7 +530,7 @@ textarea.inp{min-height:84px;resize:vertical}
         '<span class="pcard__f">' + (o ? esc(o.cia + " " + o.vuelo) + (o.block_on ? " · " + hhmm(o.block_on) : "") : fs ? esc(fs.texto).slice(0, 40) : "Sin avión") + "</span></button>";
     });
     h += "</div>";
-    h += vistaRadar();
+    if (RADAR_ON) h += vistaRadar();
     // hoy
     var hoyOps = ops().filter(function (o) { return o.fecha === hoy(); });
     var acop = avg(hoyOps.map(function (o) { return mins(o.block_on, o.abre_puertas); }));
@@ -979,7 +980,7 @@ textarea.inp{min-height:84px;resize:vertical}
     if (e.target.id === "scia") { S.stats.cia = e.target.value; render(); }
   });
   window.addEventListener("online", function () { sincronizar(); });
-  setInterval(radar, 30000); setTimeout(radar, 2500);
+  if (RADAR_ON) { setInterval(radar, 30000); setTimeout(radar, 2500); }
   document.addEventListener("click", function pedirNotif() { document.removeEventListener("click", pedirNotif); try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {} if (beep.c && beep.c.state === "suspended") beep.c.resume(); });
   setInterval(function () { if (cola().length && navigator.onLine !== false) sincronizar(); }, 20000);
   if ("serviceWorker" in navigator) { try { if (location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {} }
