@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pasarelas">
+<title>Pasarelas BRC · Aeropuertos Argentina</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --navy-950:#050d1f; --navy-900:#0a1a3a; --navy-800:#0f2554; --navy-700:#16336f;
+  --celeste:#5bc2e7; --celeste-600:#2ea7d6; --sol:#f4b63f;
+  --bg:#f3f5f9; --card:#ffffff; --ink:#0d1b33; --ink-2:#4a5873; --ink-3:#8a96ab; --line:#e3e8f0;
+  --ok:#17a673; --warn:#e8a317; --bad:#d64545; --violet:#6b5bd6;
+  --r:18px; --r-sm:12px; --sh:0 1px 2px rgba(13,27,51,.06),0 8px 24px rgba(13,27,51,.06);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- Entrada ---------- */
+.login{min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 80% at 80% 0%,#1d4b96 0%,rgba(29,75,150,0) 55%),
+             radial-gradient(90% 70% at 0% 100%,#0e6a8f 0%,rgba(14,106,143,0) 60%),
+             linear-gradient(180deg,var(--navy-900),var(--navy-950));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(32px + var(--safe-t)) 22px calc(28px + var(--safe-b))}
+.login__sky{position:absolute;inset:0;pointer-events:none}
+.login__sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.5;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.8}}
+.login__bridge{position:absolute;left:0;right:0;bottom:0;height:42vh;opacity:.9;pointer-events:none}
+.login__runway{position:absolute;left:-10%;right:-10%;bottom:6vh;height:2px;display:flex;justify-content:space-between}
+.login__runway span{width:6px;height:6px;border-radius:50%;background:var(--celeste);box-shadow:0 0 12px 3px rgba(91,194,231,.7);animation:rl 2.4s linear infinite}
+@keyframes rl{0%{opacity:.15}20%{opacity:1}40%{opacity:.15}100%{opacity:.15}}
+.login__card{position:relative;width:100%;max-width:400px;z-index:2}
+.login__brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:30px}
+.logo-v{width:190px;height:auto;color:#fff;opacity:.96}
+.logo-h{height:18px;width:auto;color:currentColor}
+.login__title{margin:26px 0 4px;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.login__title b{font-weight:700;background:linear-gradient(90deg,#fff,var(--celeste));-webkit-background-clip:text;background-clip:text;color:transparent}
+.login__sub{margin:0;color:rgba(255,255,255,.66);font-size:14px}
+.glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);margin:0 0 6px 4px}
+.fld input{width:100%;height:54px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(5,13,31,.45);color:#fff;padding:0 16px;font-size:18px;outline:none;transition:border-color .2s,box-shadow .2s}
+.fld input:focus{border-color:var(--celeste);box-shadow:0 0 0 4px rgba(91,194,231,.18)}
+.pwd{position:relative}.pwd button{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:42px;padding:0 12px;color:rgba(255,255,255,.7);font-size:13px}
+.btn-main{width:100%;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--celeste),var(--celeste-600));color:var(--navy-950);font-weight:700;font-size:17px;letter-spacing:.01em;box-shadow:0 10px 30px rgba(46,167,214,.35);transition:transform .15s,opacity .2s}
+.btn-main:active{transform:scale(.98)}
+.btn-main[disabled]{opacity:.6}
+.login__err{min-height:20px;margin:12px 4px 0;color:#ffb4b4;font-size:14px;text-align:center}
+.login__foot{margin-top:22px;text-align:center;color:rgba(255,255,255,.45);font-size:12px}
+.first{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(244,182,63,.12);border:1px solid rgba(244,182,63,.35);color:#ffe2a6;font-size:13px}
+
+/* ---------- App ---------- */
+.app{min-height:100vh;padding-bottom:calc(86px + var(--safe-b))}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--navy-900),var(--navy-800));color:#fff;padding:calc(12px + var(--safe-t)) 18px 14px}
+.top__row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top__brand{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.92)}
+.top__app{font-weight:700;font-size:15px;letter-spacing:.01em;padding-left:10px;border-left:1px solid rgba(255,255,255,.25)}
+.top__me{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.75)}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(91,194,231,.2);color:var(--celeste);font-weight:700;font-size:13px;border:1px solid rgba(91,194,231,.4)}
+.top__hello{margin:14px 0 0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.top__date{margin:2px 0 0;color:rgba(255,255,255,.65);font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:22px 4px 10px;font-weight:600}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.scan-cta{width:100%;display:flex;align-items:center;gap:16px;padding:18px;border-radius:22px;color:#fff;text-align:left;
+  background:linear-gradient(135deg,#123a7a,#0b2352);box-shadow:0 14px 34px rgba(11,35,82,.35);position:relative;overflow:hidden}
+.scan-cta::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(91,194,231,.35),rgba(91,194,231,0) 70%)}
+.scan-cta__ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:rgba(91,194,231,.18);color:var(--celeste);flex:none}
+.scan-cta b{display:block;font-size:19px}.scan-cta small{color:rgba(255,255,255,.7);font-size:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pcard{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 12px;text-align:left;position:relative;overflow:hidden;min-height:132px;display:flex;flex-direction:column}
+.pcard__n{font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.pcard__num{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1;margin:4px 0 8px;color:var(--navy-800)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#eef2f7;color:var(--ink-2);white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill--ok{background:#e4f6ee;color:var(--ok)}.pill--busy{background:#e6f4fb;color:#1787b8}.pill--bad{background:#fdecec;color:var(--bad)}.pill--warn{background:#fdf3dc;color:#b97d07}
+.pcard__f{margin-top:auto;font-size:12px;color:var(--ink-2)}
+.pcard--busy{background:linear-gradient(160deg,#ffffff 0%,#eef8fd 100%)}
+.pcard--busy .pcard__num{color:#1787b8}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r-sm);box-shadow:var(--sh);padding:12px 14px;width:100%;text-align:left}
+.row__main{flex:1;min-width:0}.row__t{font-weight:600}.row__s{font-size:13px;color:var(--ink-2)}
+.row__r{text-align:right;font-size:13px;color:var(--ink-2)}
+.cia{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:var(--navy-700);flex:none;letter-spacing:.02em}
+.cia--AR{background:linear-gradient(135deg,#1a63b8,#0c3f7d)}.cia--WJ{background:linear-gradient(135deg,#1aa1d8,#0b6fa3)}.cia--FO{background:linear-gradient(135deg,#f2b705,#d68f00);color:#3b2a00}
+.cia--LA{background:linear-gradient(135deg,#d3164f,#8b1f6b)}.cia--H2{background:linear-gradient(135deg,#e0412f,#b02314)}.cia--JA{background:linear-gradient(135deg,#1aa1d8,#0b6fa3)}.cia--G3{background:linear-gradient(135deg,#ff7a00,#e05a00)}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--ink-3);font-size:11px;font-weight:600;border-radius:12px}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-current="true"]{color:var(--navy-800)}
+.nav button[aria-current="true"] svg{color:var(--celeste-600)}
+
+/* operación */
+.ophead{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,var(--navy-800),#0d4f7c);box-shadow:0 14px 34px rgba(11,35,82,.28);position:relative;overflow:hidden}
+.ophead__p{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.ophead__v{display:flex;align-items:center;gap:12px;margin-top:8px}
+.ophead__v b{font-size:30px;letter-spacing:-.02em}
+.ophead__route{display:flex;gap:18px;margin-top:12px;font-size:13px;color:rgba(255,255,255,.8);flex-wrap:wrap}
+.ophead__route div b{display:block;color:#fff;font-size:16px}
+.ophead__timer{position:absolute;right:16px;top:16px;text-align:right;font-size:12px;color:rgba(255,255,255,.7)}
+.ophead__timer b{display:block;font-size:24px;color:#fff}
+.steps{position:relative;margin-top:16px}
+.step{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px;margin-bottom:10px;width:100%;text-align:left;border:2px solid transparent;transition:border-color .2s,transform .1s}
+.step:active{transform:scale(.99)}
+.step__ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#eef2f7;color:var(--ink-3);flex:none}
+.step__t{font-weight:700}.step__s{font-size:13px;color:var(--ink-2)}
+.step__time{margin-left:auto;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.step--done .step__ic{background:#e4f6ee;color:var(--ok)}
+.step--next{border-color:var(--celeste)}
+.step--next .step__ic{background:var(--celeste);color:var(--navy-950);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(91,194,231,.55)}50%{box-shadow:0 0 0 10px rgba(91,194,231,0)}}
+.step__go--sec{background:#eef2f7!important;color:var(--ink-2)!important}
+.ophead--t .ophead__p,.ophead--t .ophead__v{padding-right:96px}
+.step__go{margin-left:auto;background:var(--navy-800);color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:12px;white-space:nowrap}
+.sep{display:flex;align-items:center;gap:10px;margin:16px 4px 10px;color:var(--ink-3);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#eef2f7;font-size:13px;font-weight:600;color:var(--ink-2)}
+.chip b{color:var(--ink)}
+textarea.inp,input.inp,select.inp{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;font-size:16px;outline:none}
+textarea.inp{min-height:84px;resize:vertical}
+.inp:focus{border-color:var(--celeste-600);box-shadow:0 0 0 3px rgba(91,194,231,.2)}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin:12px 2px 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:13px;font-weight:700;font-size:15px;background:#eef2f7;color:var(--ink)}
+.btn--pri{background:var(--navy-800);color:#fff}.btn--cel{background:var(--celeste);color:var(--navy-950)}
+.btn--bad{background:#fdecec;color:var(--bad)}.btn--block{width:100%}
+.btn--sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.actions{display:flex;gap:10px;margin-top:14px}.actions>*{flex:1}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.kpi{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px}
+.kpi small{display:block;font-size:12px;color:var(--ink-3);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.kpi b{display:block;font-size:28px;letter-spacing:-.02em;margin-top:4px}
+.kpi span{font-size:12px;color:var(--ink-2)}
+.kpi--ok b{color:var(--ok)}.kpi--warn b{color:#b97d07}.kpi--bad b{color:var(--bad)}
+
+/* tabs/filtros */
+.seg{display:flex;background:#e7ecf3;border-radius:12px;padding:3px;gap:3px;overflow-x:auto}
+.seg button{flex:1;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,27,51,.12)}
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+
+/* planilla */
+.sheet{overflow-x:auto;background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
+.sheet table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+.sheet th{position:sticky;top:0;background:#f7f9fc;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.sheet td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.sheet tr:last-child td{border-bottom:0}
+.sheet .div{border-left:2px solid var(--ink)}
+.sheet tbody tr{cursor:pointer}.sheet tbody tr:active{background:#f3f8fc}
+.sheet .fecha{font-weight:700;color:var(--navy-800)}
+.sheet .open td{background:#f2fafe}
+.muted{color:var(--ink-3)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:#b97d07}
+
+/* barras */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:86px 1fr 64px;align-items:center;gap:10px;font-size:13px}
+.bar__track{height:12px;border-radius:999px;background:#edf1f6;overflow:hidden}
+.bar__fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--celeste),var(--celeste-600));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar__fill--alt{background:linear-gradient(90deg,#7f8cff,var(--violet))}
+.bar__fill--warn{background:linear-gradient(90deg,#ffc95c,var(--warn))}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.hours{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:8px}
+.hours div{flex:1;background:linear-gradient(180deg,var(--celeste),var(--celeste-600));border-radius:6px 6px 2px 2px;min-height:2px;position:relative}
+.hours-l{display:flex;gap:4px;font-size:10px;color:var(--ink-3);margin-top:4px}.hours-l span{flex:1;text-align:center}
+
+/* modal */
+.sheetm{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,13,31,.5);animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheetm__box{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px calc(18px + var(--safe-b));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.sheetm__grab{width:42px;height:5px;border-radius:9px;background:#cfd7e3;margin:0 auto 10px}
+.sheetm__h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sheetm__h h3{margin:0;font-size:20px}
+@media(min-width:700px){.sheetm{align-items:center}.sheetm__box{border-radius:24px}}
+
+/* escáner */
+.scanner{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanner__mask{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.scanner__frame{width:min(70vw,300px);aspect-ratio:1;border-radius:28px;box-shadow:0 0 0 9999px rgba(5,13,31,.6);position:relative}
+.scanner__frame::before{content:"";position:absolute;inset:0;border-radius:28px;border:3px solid var(--celeste)}
+.scanner__frame::after{content:"";position:absolute;left:8%;right:8%;height:2px;background:var(--celeste);box-shadow:0 0 14px var(--celeste);top:10%;animation:scan 2s ease-in-out infinite}
+@keyframes scan{0%,100%{top:10%}50%{top:88%}}
+.scanner__top{position:relative;z-index:2;padding:calc(18px + var(--safe-t)) 18px 0;display:flex;justify-content:space-between;align-items:center}
+.scanner__bot{position:relative;z-index:2;margin-top:auto;padding:18px 18px calc(24px + var(--safe-b));text-align:center}
+.scanner__bot p{margin:0 0 14px;color:rgba(255,255,255,.85)}
+.round{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;color:#fff}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(98px + var(--safe-b));transform:translateX(-50%);z-index:80;background:var(--navy-950);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:90vw;animation:up .25s}
+.toast--bad{background:#8f1d1d}
+
+/* carga */
+.loading{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:linear-gradient(180deg,var(--navy-900),var(--navy-950));color:#fff}
+.loading__in{display:flex;flex-direction:column;align-items:center;gap:22px}
+.loading .logo-v{width:170px}
+.dots{display:flex;gap:8px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--celeste);animation:dt 1.2s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
+
+.empty{text-align:center;padding:34px 16px;color:var(--ink-2)}
+.empty svg{color:var(--ink-3);margin-bottom:8px}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.qr{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:18px;text-align:center}
+.qr .logo-h{height:14px;color:#596273}
+.qr__n{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-top:12px}
+.qr__big{font-size:56px;font-weight:800;line-height:1;color:var(--navy-800)}
+.qr__img{margin:12px auto 6px;width:180px;height:180px}
+.qr__img svg,.qr__img img{width:100%;height:100%}
+.qr small{color:var(--ink-3);font-size:11px}
+.search{position:relative}.search input{padding-left:40px}.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#eef2f7;color:var(--ink-2)}
+.badge--cel{background:#e6f4fb;color:#1787b8}
+.nov{border-left:4px solid var(--warn)}.nov--fs{border-left-color:var(--bad)}.nov--ok{border-left-color:var(--ok);opacity:.7}
+.mt{margin-top:12px}.mt2{margin-top:20px}
+.small{font-size:13px;color:var(--ink-2)}
+
+@media print{
+  .nav,.top,.no-print,.toast{display:none!important}
+  body,.app{background:#fff;padding:0}
+  .card,.qr,.sheet{box-shadow:none}
+  .qrs{grid-template-columns:repeat(2,1fr)}
+  .qr{break-inside:avoid;border:1px solid #ddd}
+  .sheet table{min-width:0;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="loading" id="loading"><div class="loading__in"><svg class="logo-v" aria-label="Aeropuertos Argentina" role="img" viewBox="0 0 137 32" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Logo" > <path id="Vector" d="M67.4551 4.37215L66.2779 9.233H69.3101L68.1469 4.37215H67.4551ZM63.9233 12.6633L66.2638 3.06738H69.3242L71.6787 12.6633H70.1286L69.615 10.6042H65.973L65.4594 12.6633H63.9233Z" fill="currentColor"/> <path id="Vector_2" d="M76.9529 8.6305C76.9529 7.94016 76.845 7.45621 76.6269 7.18102C76.4112 6.90583 76.043 6.76824 75.5271 6.76824C75.0111 6.76824 74.6336 6.91295 74.3991 7.20237C74.1645 7.49179 74.0402 7.96862 74.0332 8.6305H76.9552H76.9529ZM77.7831 11.4037L78.17 11.361L78.1982 12.495C77.1452 12.7085 76.2142 12.8176 75.4028 12.8176C74.3779 12.8176 73.6416 12.5329 73.1937 11.9636C72.7457 11.3942 72.5229 10.4833 72.5229 9.23306C72.5229 6.74926 73.5243 5.50854 75.5271 5.50854C77.5298 5.50854 78.435 6.57845 78.435 8.7159L78.3389 9.80953H74.0473C74.0567 10.3884 74.181 10.813 74.4202 11.0835C74.6594 11.3539 75.1073 11.4891 75.7639 11.4891C76.4206 11.4891 77.0936 11.4607 77.7854 11.4061" fill="currentColor"/> <path id="Vector_3" d="M79.8892 12.6633V5.6603H81.3854V6.5001C82.171 5.98768 82.9542 5.65556 83.7399 5.5061V7.03149C82.9449 7.19044 82.2671 7.39683 81.7043 7.64829L81.3994 7.77403V12.6633H79.8892Z" fill="currentColor"/> <path id="Vector_4" d="M86.397 10.9695C86.6104 11.342 87.0255 11.5294 87.6422 11.5294C88.259 11.5294 88.6765 11.342 88.8875 10.9695C89.0986 10.5971 89.2065 9.98501 89.2065 9.13336C89.2065 8.2817 89.0939 7.68151 88.8664 7.32566C88.6413 6.97219 88.2309 6.79426 87.6399 6.79426C87.0489 6.79426 86.6409 6.97219 86.4134 7.32566C86.1883 7.68151 86.0734 8.2817 86.0734 9.13336C86.0734 9.98501 86.1789 10.5947 86.3923 10.9695M85.269 6.41707C85.745 5.80976 86.5353 5.5061 87.6422 5.5061C88.7491 5.5061 89.5418 5.80976 90.0155 6.41707C90.4916 7.02438 90.7284 7.93534 90.7284 9.14759C90.7284 10.3598 90.4986 11.2755 90.0366 11.8923C89.5746 12.5091 88.7773 12.8175 87.6399 12.8175C86.5025 12.8175 85.7052 12.5091 85.2455 11.8923C84.7835 11.2755 84.5537 10.3622 84.5537 9.14759C84.5537 7.93297 84.7906 7.02438 85.2666 6.41707" fill="currentColor"/> <path id="Vector_5" d="M95.2452 6.8655C94.8114 6.8655 94.3775 6.96277 93.9437 7.15967L93.735 7.25693V11.3895C94.1032 11.4654 94.5112 11.501 94.9544 11.501C95.5829 11.501 96.0168 11.3183 96.256 10.9554C96.4952 10.5924 96.6148 9.97085 96.6148 9.0931C96.6148 7.60803 96.1575 6.8655 95.2429 6.8655M92.2271 15.6762V5.66274H93.7232V6.09688C94.3588 5.70545 94.9544 5.50854 95.5102 5.50854C96.4248 5.50854 97.0932 5.79085 97.5177 6.35546C97.9421 6.92007 98.1555 7.86899 98.1555 9.19985C98.1555 10.5307 97.914 11.4654 97.4285 12.0087C96.9431 12.5495 96.1528 12.8224 95.0529 12.8224C94.6754 12.8224 94.2368 12.7797 93.7373 12.6966V15.681H92.2294L92.2271 15.6762Z" fill="currentColor"/> <path id="Vector_6" d="M103.857 5.66272H105.353V12.6658H103.857V12.2316C103.184 12.6231 102.56 12.82 101.988 12.82C101.038 12.82 100.4 12.5614 100.076 12.0418C99.7526 11.5247 99.5908 10.6161 99.5908 9.31844V5.66272H101.101V9.33267C101.101 10.1725 101.169 10.7394 101.31 11.0289C101.448 11.3183 101.772 11.463 102.278 11.463C102.785 11.463 103.233 11.3705 103.65 11.1831L103.859 11.0977V5.66272H103.857Z" fill="currentColor"/> <path id="Vector_7" d="M111.276 8.6305C111.276 7.94016 111.168 7.45621 110.95 7.18102C110.734 6.90583 110.366 6.76824 109.85 6.76824C109.334 6.76824 108.957 6.91295 108.722 7.20237C108.488 7.49179 108.363 7.96862 108.354 8.6305H111.276ZM112.109 11.4037L112.496 11.361L112.524 12.495C111.471 12.7085 110.54 12.8176 109.726 12.8176C108.701 12.8176 107.965 12.5329 107.517 11.9636C107.069 11.3942 106.846 10.4833 106.846 9.23306C106.846 6.74926 107.848 5.50854 109.85 5.50854C111.853 5.50854 112.758 6.57845 112.758 8.7159L112.662 9.80953H108.371C108.38 10.3884 108.504 10.813 108.743 11.0835C108.983 11.3539 109.431 11.4891 110.087 11.4891C110.744 11.4891 111.417 11.4607 112.109 11.4061" fill="currentColor"/> <path id="Vector_8" d="M114.212 12.6633V5.6603H115.709V6.5001C116.492 5.98768 117.277 5.65556 118.063 5.5061V7.03149C117.268 7.19044 116.59 7.39683 116.028 7.64829L115.723 7.77403V12.6633H114.212Z" fill="currentColor"/> <path id="Vector_9" d="M119.353 3.62964H120.849V5.66033H122.76V6.96273H120.849V10.0443C120.849 10.6137 120.891 10.9909 120.973 11.1783C121.055 11.3657 121.269 11.4582 121.609 11.4582L122.744 11.4155L122.812 12.6349C122.193 12.7559 121.722 12.8176 121.4 12.8176C120.615 12.8176 120.078 12.6349 119.787 12.2719C119.496 11.909 119.351 11.221 119.351 10.2128V3.62964H119.353Z" fill="currentColor"/> <path id="Vector_10" d="M125.5 10.9695C125.711 11.342 126.126 11.5294 126.745 11.5294C127.364 11.5294 127.779 11.342 127.99 10.9695C128.201 10.5971 128.309 9.98501 128.309 9.13336C128.309 8.2817 128.196 7.68151 127.969 7.32566C127.744 6.97219 127.333 6.79426 126.742 6.79426C126.151 6.79426 125.743 6.97219 125.516 7.32566C125.288 7.68151 125.176 8.2817 125.176 9.13336C125.176 9.98501 125.281 10.5947 125.495 10.9695M124.372 6.41707C124.848 5.80976 125.638 5.5061 126.745 5.5061C127.852 5.5061 128.644 5.80976 129.118 6.41707C129.594 7.02438 129.831 7.93534 129.831 9.14759C129.831 10.3598 129.601 11.2755 129.139 11.8923C128.677 12.5091 127.88 12.8175 126.742 12.8175C125.605 12.8175 124.808 12.5091 124.348 11.8923C123.886 11.2755 123.656 10.3622 123.656 9.14759C123.656 7.93297 123.893 7.02438 124.369 6.41707" fill="currentColor"/> <path id="Vector_11" d="M136.132 7.10503C135.044 6.95558 134.254 6.87966 133.764 6.87966C133.274 6.87966 132.936 6.93897 132.746 7.05521C132.556 7.17146 132.462 7.3565 132.462 7.60796C132.462 7.85942 132.565 8.03735 132.774 8.13936C132.983 8.24374 133.471 8.36235 134.242 8.49757C135.011 8.63279 135.56 8.8463 135.884 9.13335C136.207 9.42277 136.369 9.93756 136.369 10.6753C136.369 11.4131 136.135 11.9564 135.67 12.3004C135.204 12.6467 134.524 12.8199 133.628 12.8199C133.065 12.8199 132.354 12.7416 131.496 12.5827L131.067 12.5115L131.123 11.2376C132.23 11.387 133.03 11.463 133.52 11.463C134.01 11.463 134.357 11.4013 134.566 11.2803C134.775 11.1593 134.878 10.9577 134.878 10.6777C134.878 10.3978 134.777 10.2033 134.58 10.0965C134.381 9.98975 133.907 9.87114 133.154 9.74541C132.401 9.61967 131.85 9.4204 131.498 9.14996C131.147 8.87951 130.973 8.3837 130.973 7.6649C130.973 6.94609 131.215 6.40995 131.7 6.0541C132.186 5.70063 132.805 5.52271 133.562 5.52271C134.153 5.52271 134.878 5.59862 135.736 5.74807L136.165 5.8311L136.137 7.10503H136.132Z" fill="currentColor"/> <path id="Vector_12" d="M67.359 16.8694L65.905 22.1786H69.5329L68.0789 16.8694H67.359ZM63.9233 25.6374L66.5546 15.9442H68.8809L71.5122 25.6374H70.4592L69.7674 23.1442H65.6681L64.9763 25.6374H63.9233Z" fill="currentColor"/> <path id="Vector_13" d="M72.8422 25.6375V18.6344H73.867V19.5857C74.6714 19.0259 75.5156 18.6581 76.3997 18.4802V19.543C76.0128 19.6189 75.6071 19.7352 75.1873 19.8917C74.7675 20.0507 74.4463 20.1907 74.2258 20.3116L73.8787 20.4943V25.6351H72.8398L72.8422 25.6375Z" fill="currentColor"/> <path id="Vector_14" d="M78.4491 20.8905C78.4491 21.4409 78.571 21.8323 78.8173 22.0672C79.0612 22.2997 79.4645 22.4183 80.0297 22.4183C80.5949 22.4183 80.9936 22.3021 81.2351 22.0672C81.4743 21.8347 81.5939 21.4385 81.5939 20.8834C81.5939 20.3283 81.4743 19.9321 81.2351 19.6996C80.9959 19.4672 80.5925 19.3485 80.0297 19.3485C79.4669 19.3485 79.0635 19.4672 78.8173 19.7068C78.5734 19.9464 78.4491 20.3402 78.4491 20.8905ZM78.3529 26.7311C78.3529 27.227 78.489 27.5686 78.761 27.7607C79.033 27.9529 79.5372 28.0478 80.2713 28.0478C81.0053 28.0478 81.5306 27.9434 81.8495 27.7394C82.1685 27.533 82.3279 27.1914 82.3279 26.7098C82.3279 26.2282 82.213 25.9174 81.9809 25.7775C81.751 25.6375 81.2984 25.5663 80.6254 25.5663L79.1292 25.4952C78.8243 25.7182 78.6179 25.9151 78.5124 26.0835C78.4069 26.2519 78.3529 26.4654 78.3529 26.7288M80.3041 28.9303C79.1972 28.9303 78.4233 28.7784 77.9848 28.4748C77.5462 28.1711 77.3281 27.6184 77.3281 26.8142C77.3281 26.4322 77.4102 26.1215 77.5767 25.8819C77.7432 25.6446 78.0246 25.3766 78.421 25.0776C78.163 24.8997 78.034 24.5795 78.034 24.1121C78.034 23.9532 78.1489 23.659 78.3811 23.2296L78.5054 23.0066C77.776 22.6698 77.4126 21.9652 77.4126 20.8905C77.4126 19.294 78.2756 18.4945 80.0016 18.4945C80.4448 18.4945 80.8552 18.542 81.2328 18.6345L81.4415 18.6748L83.4911 18.6179V19.5146L82.1755 19.4861C82.4804 19.7945 82.6328 20.2619 82.6328 20.8858C82.6328 21.7635 82.4194 22.378 81.9879 22.7291C81.5587 23.0778 80.881 23.2533 79.9594 23.2533C79.7108 23.2533 79.4833 23.2344 79.2816 23.1964C79.1151 23.6068 79.033 23.8749 79.033 23.9959C79.033 24.2853 79.1222 24.4656 79.2957 24.5344C79.4716 24.6056 80.0016 24.6388 80.888 24.6388C81.7745 24.6388 82.41 24.7787 82.7993 25.0587C83.1863 25.3386 83.3809 25.8842 83.3809 26.6979C83.3809 28.183 82.3561 28.9255 80.3064 28.9255" fill="currentColor"/> <path id="Vector_15" d="M89.082 21.7303C89.082 20.8715 88.946 20.2642 88.674 19.9083C88.4019 19.5549 87.9587 19.3769 87.3443 19.3769C86.7299 19.3769 86.2679 19.5643 85.9583 19.9368C85.6488 20.3093 85.4893 20.9071 85.4799 21.7303H89.0797H89.082ZM89.4572 24.7692L89.8583 24.7265L89.8864 25.552C88.8334 25.7015 87.9329 25.775 87.1848 25.775C86.1881 25.775 85.4823 25.4832 85.0672 24.8997C84.6521 24.3161 84.4434 23.4075 84.4434 22.1763C84.4434 19.7209 85.4072 18.4921 87.3373 18.4921C88.2683 18.4921 88.9671 18.7554 89.4291 19.2844C89.8911 19.8111 90.1209 20.6414 90.1209 21.7706L90.067 22.5701H85.4987C85.4987 23.3458 85.637 23.9199 85.9138 24.2923C86.1905 24.6672 86.6736 24.8522 87.3607 24.8522C88.0478 24.8522 88.7467 24.8261 89.4596 24.7692" fill="currentColor"/> <path id="Vector_16" d="M92.7781 25.6375H91.7393V18.6345H92.7641V19.1255C93.5122 18.7056 94.2274 18.4945 94.9099 18.4945C95.8339 18.4945 96.453 18.746 96.7719 19.2513C97.0908 19.7566 97.2503 20.6533 97.2503 21.9415V25.6399H96.2255V21.9699C96.2255 20.9973 96.1293 20.333 95.9417 19.9725C95.7518 19.6142 95.3484 19.4339 94.7293 19.4339C94.4338 19.4339 94.1219 19.479 93.7936 19.5668C93.4653 19.6546 93.2143 19.7423 93.0385 19.8254L92.7758 19.9511V25.6375H92.7781Z" fill="currentColor"/> <path id="Vector_17" d="M102.761 19.5455H100.559V22.8928C100.559 23.697 100.616 24.2236 100.733 24.4751C100.848 24.7266 101.122 24.8523 101.556 24.8523L102.79 24.7693L102.858 25.6375C102.238 25.7395 101.769 25.7917 101.446 25.7917C100.726 25.7917 100.229 25.6138 99.9519 25.2603C99.6752 24.9045 99.5368 24.2284 99.5368 23.2297V19.5455H98.5542V18.6345H99.5368V16.4923H100.562V18.6345H102.764V19.5455H102.761Z" fill="currentColor"/> <path id="Vector_18" d="M104.337 18.7482H105.376V25.7513H104.337V18.7482ZM104.337 15.9465H105.376V17.1659H104.337V15.9465Z" fill="currentColor"/> <path id="Vector_19" d="M108.106 25.6375H107.067V18.6345H108.092V19.1255C108.84 18.7056 109.555 18.4945 110.238 18.4945C111.161 18.4945 111.781 18.746 112.1 19.2513C112.418 19.7566 112.578 20.6533 112.578 21.9415V25.6399H111.553V21.9699C111.553 20.9973 111.459 20.333 111.269 19.9725C111.079 19.6142 110.676 19.4339 110.057 19.4339C109.761 19.4339 109.45 19.479 109.121 19.5668C108.793 19.6546 108.542 19.7423 108.366 19.8254L108.103 19.9511V25.6375H108.106Z" fill="currentColor"/> <path id="Vector_20" d="M115.125 23.6068C115.125 24.4656 115.476 24.895 116.178 24.895C116.806 24.895 117.423 24.7882 118.033 24.5723L118.352 24.4609V22.1502L116.302 22.3471C115.887 22.3851 115.587 22.5061 115.401 22.7101C115.216 22.9141 115.125 23.2154 115.125 23.6068ZM119.39 20.7506V24.3375C119.419 24.6838 119.686 24.8879 120.192 24.9543L120.15 25.7799C119.421 25.7799 118.872 25.5924 118.504 25.22C117.674 25.5948 116.841 25.7799 116.011 25.7799C115.373 25.7799 114.89 25.5972 114.557 25.2342C114.224 24.8713 114.058 24.347 114.058 23.6661C114.058 22.9853 114.229 22.4823 114.569 22.1597C114.911 21.8395 115.446 21.6402 116.175 21.5643L118.349 21.3531V20.7506C118.349 20.2737 118.248 19.9345 118.044 19.7281C117.84 19.5217 117.564 19.4197 117.214 19.4197C116.475 19.4197 115.709 19.4672 114.916 19.5597L114.487 19.6024L114.445 18.8029C115.46 18.5989 116.361 18.4945 117.144 18.4945C117.927 18.4945 118.497 18.6772 118.853 19.0401C119.21 19.4031 119.386 19.9748 119.386 20.7482" fill="currentColor"/> <path id="Vector_21" d="M48.8795 15.8567C47.8664 16.687 46.3022 17.4817 44.3534 18.1578C40.3433 19.5456 35.0714 20.3546 29.3915 20.4614L35.7679 7.89052C38.9737 8.2772 41.9004 8.91061 44.3558 9.75989C46.3046 10.4336 47.8688 11.2307 48.8819 12.0587C49.4447 12.5189 50.1131 13.2211 50.1131 13.9565C50.1131 14.6919 49.4424 15.3941 48.8819 15.8543M11.8194 18.1555C9.87065 17.4794 8.30645 16.6846 7.29335 15.8543C6.73052 15.3941 6.06216 14.6919 6.06216 13.9565C6.06216 13.2211 6.73286 12.5189 7.29335 12.0587C8.30645 11.2283 9.87065 10.4336 11.8194 9.75989C14.7626 8.7398 18.3882 8.03286 22.3561 7.6865V20.2289C18.3882 19.8825 14.7626 19.1756 11.8194 18.1555ZM36.8889 5.67479L39.3419 0.840033C39.5436 0.405901 39.1777 -0.0756764 38.711 0.0120988C35.4795 0.621781 31.8562 1.06777 28.0853 1.06777C26.3475 1.06777 24.6403 0.863756 22.9893 0.707184C22.6493 0.673971 22.3538 0.946786 22.3538 1.29077V5.35927C9.59158 6.37224 0 10.7112 0 15.9113C0 21.1114 9.59158 25.4479 22.3561 26.4633V31.2553C22.3561 31.6657 22.6844 31.9979 23.0901 31.9979C23.3669 31.9979 23.6178 31.8413 23.7444 31.5946L26.2443 26.6649C26.8541 26.6792 27.4661 26.6886 28.0876 26.6886C43.5983 26.6886 56.1729 21.8634 56.1729 15.9113C56.1729 11.1382 48.0892 7.09105 36.8912 5.67479" fill="currentColor"/> </g> </svg><div class="dots"><i></i><i></i><i></i></div></div></div>
+<template id="tpl-logo-h"><svg class="logo-h" aria-label="Aeropuertos Argentina" role="img" viewBox="0 0 192 24" fill="none" xmlns="http://www.w3.org/2000/svg"> <g > <path d="M55.1697 6.7272L53.9052 11.838H57.1607L55.9127 6.7272H55.1697ZM51.3793 15.4503L53.892 5.35951H57.1772L59.7031 15.4503H58.039L57.4876 13.2843H53.5783L53.0269 15.4503H51.376H51.3793Z" fill="currentColor"/> <path d="M65.3693 11.2066C65.3693 10.4802 65.2538 9.97301 65.0194 9.68181C64.7882 9.39387 64.392 9.24663 63.8373 9.24663C63.2826 9.24663 62.8798 9.40042 62.6255 9.70144C62.3713 10.0057 62.2425 10.5063 62.2326 11.2033H65.3693V11.2066ZM66.2608 14.1252L66.6769 14.0794L66.7066 15.2736C65.5774 15.4994 64.5769 15.6139 63.7052 15.6139C62.6057 15.6139 61.8133 15.3129 61.3345 14.7141C60.8525 14.1153 60.6147 13.1567 60.6147 11.8413C60.6147 9.23027 61.6911 7.92148 63.8406 7.92148C65.9901 7.92148 66.9608 9.04704 66.9608 11.2949L66.8585 12.4434H62.2491C62.259 13.0519 62.3911 13.5002 62.6487 13.7816C62.9062 14.0663 63.3883 14.2102 64.0915 14.2102C64.7948 14.2102 65.5179 14.1808 66.2608 14.1219" fill="currentColor"/> <path d="M68.5194 15.4503V8.08508H70.1241V8.96851C70.9661 8.42864 71.808 8.07853 72.65 7.92148V9.52802C71.7981 9.69489 71.0684 9.91084 70.4642 10.1759L70.1373 10.31V15.4503H68.5161H68.5194Z" fill="currentColor"/> <path d="M75.5061 13.6671C75.7339 14.0597 76.1797 14.256 76.8433 14.256C77.507 14.256 77.9527 14.0597 78.1806 13.6671C78.4084 13.2744 78.524 12.6299 78.524 11.7366C78.524 10.8434 78.4018 10.2086 78.1575 9.83558C77.9164 9.46258 77.4773 9.27607 76.8433 9.27607C76.2094 9.27607 75.7702 9.46258 75.5292 9.83558C75.2882 10.2086 75.166 10.8434 75.166 11.7366C75.166 12.6299 75.2816 13.2744 75.5094 13.6671M74.2943 8.88016C74.8061 8.24213 75.6547 7.92474 76.8433 7.92474C78.032 7.92474 78.8805 8.24213 79.3923 8.88016C79.9008 9.5182 80.1583 10.4769 80.1583 11.753C80.1583 13.029 79.9107 13.991 79.4154 14.6389C78.9202 15.2867 78.0617 15.6106 76.8433 15.6106C75.625 15.6106 74.7665 15.2867 74.2712 14.6389C73.776 13.991 73.5283 13.029 73.5283 11.753C73.5283 10.4769 73.7826 9.5182 74.2943 8.88016Z" fill="currentColor"/> <path d="M85.0051 9.35134C84.5395 9.35134 84.074 9.45604 83.6084 9.66217L83.3872 9.76688V14.1121C83.7834 14.1906 84.2192 14.2299 84.6947 14.2299C85.3683 14.2299 85.8338 14.0368 86.0914 13.654C86.3489 13.2712 86.4777 12.6168 86.4777 11.6941C86.4777 10.1333 85.9857 9.35134 85.0051 9.35134ZM81.7627 18.6176V8.08508H83.3674V8.53988C84.0508 8.12761 84.6914 7.92148 85.2857 7.92148C86.2663 7.92148 86.9861 8.21923 87.4418 8.81146C87.8974 9.40696 88.1253 10.4016 88.1253 11.8021C88.1253 13.2025 87.8644 14.1873 87.346 14.7567C86.8244 15.326 85.9758 15.6106 84.7971 15.6106C84.3909 15.6106 83.9188 15.5681 83.3839 15.4765V18.6143H81.7627V18.6176Z" fill="currentColor"/> <path d="M94.2501 8.08507H95.8548V15.4503H94.2501V14.9922C93.527 15.4045 92.8568 15.6106 92.2426 15.6106C91.2224 15.6106 90.5389 15.3391 90.1922 14.7926C89.8455 14.2462 89.6738 13.2908 89.6738 11.9264V8.0818H91.295V11.9395C91.295 12.8229 91.3677 13.4184 91.5162 13.7227C91.6648 14.027 92.0115 14.1808 92.5563 14.1808C93.1011 14.1808 93.5799 14.0826 94.0289 13.8863L94.2501 13.798V8.0818V8.08507Z" fill="currentColor"/> <path d="M102.217 11.2066C102.217 10.4802 102.102 9.97301 101.867 9.68181C101.633 9.39387 101.24 9.24663 100.685 9.24663C100.131 9.24663 99.7279 9.40042 99.4737 9.70144C99.2194 10.0057 99.0907 10.5063 99.0808 11.2033H102.217V11.2066ZM103.109 14.1252L103.525 14.0794L103.555 15.2736C102.426 15.4994 101.425 15.6139 100.553 15.6139C99.4539 15.6139 98.6614 15.3129 98.1827 14.7141C97.7039 14.1153 97.4629 13.1567 97.4629 11.8413C97.4629 9.23027 98.5393 7.92148 100.689 7.92148C102.838 7.92148 103.809 9.04704 103.809 11.2949L103.703 12.4434H99.094C99.1039 13.0519 99.2393 13.5002 99.4968 13.7816C99.7543 14.0663 100.236 14.2102 100.94 14.2102C101.643 14.2102 102.366 14.1808 103.109 14.1219" fill="currentColor"/> <path d="M105.368 15.4503V8.08508H106.972V8.96851C107.814 8.42864 108.656 8.07853 109.498 7.92148V9.52802C108.646 9.69489 107.917 9.91084 107.312 10.1759L106.985 10.31V15.4503H105.364H105.368Z" fill="currentColor"/> <path d="M110.885 5.94847H112.489V8.08508H114.54V9.45604H112.489V12.6953C112.489 13.2941 112.532 13.6933 112.625 13.8896C112.714 14.0859 112.942 14.1841 113.308 14.1841L114.527 14.1415L114.603 15.4241C113.939 15.5517 113.434 15.6139 113.087 15.6139C112.245 15.6139 111.667 15.4241 111.357 15.038C111.047 14.6552 110.888 13.9321 110.888 12.872V5.94847H110.885Z" fill="currentColor"/> <path d="M117.485 13.6671C117.713 14.0597 118.159 14.256 118.822 14.256C119.486 14.256 119.932 14.0597 120.16 13.6671C120.387 13.2744 120.503 12.6299 120.503 11.7366C120.503 10.8434 120.381 10.2086 120.14 9.83558C119.895 9.46258 119.46 9.27607 118.826 9.27607C118.192 9.27607 117.753 9.46258 117.512 9.83558C117.267 10.2086 117.148 10.8434 117.148 11.7366C117.148 12.6299 117.264 13.2744 117.488 13.6671M116.273 8.88016C116.785 8.24213 117.634 7.92474 118.822 7.92474C120.011 7.92474 120.86 8.24213 121.371 8.88016C121.88 9.5182 122.137 10.4769 122.137 11.753C122.137 13.029 121.89 13.991 121.394 14.6389C120.899 15.2867 120.041 15.6106 118.822 15.6106C117.604 15.6106 116.746 15.2867 116.25 14.6389C115.755 13.991 115.507 13.029 115.507 11.753C115.507 10.4769 115.762 9.5182 116.273 8.88016Z" fill="currentColor"/> <path d="M128.9 9.60328C127.731 9.44622 126.882 9.36769 126.357 9.36769C125.832 9.36769 125.466 9.42986 125.264 9.55092C125.06 9.67526 124.961 9.86831 124.961 10.1333C124.961 10.3984 125.073 10.5849 125.294 10.6928C125.519 10.8008 126.044 10.9252 126.869 11.0691C127.694 11.2098 128.282 11.4356 128.629 11.7399C128.976 12.0442 129.151 12.5841 129.151 13.3595C129.151 14.135 128.9 14.7043 128.401 15.0675C127.902 15.4307 127.169 15.6139 126.209 15.6139C125.604 15.6139 124.842 15.5321 123.92 15.3652L123.458 15.29L123.518 13.9485C124.706 14.1055 125.565 14.1841 126.09 14.1841C126.615 14.1841 126.988 14.1186 127.212 13.9943C127.437 13.8667 127.546 13.654 127.546 13.3595C127.546 13.065 127.44 12.8622 127.226 12.7477C127.011 12.6364 126.502 12.5121 125.694 12.3779C124.885 12.2438 124.294 12.0376 123.917 11.753C123.541 11.4683 123.353 10.9481 123.353 10.1922C123.353 9.4364 123.613 8.87035 124.132 8.49734C124.653 8.12434 125.32 7.93784 126.133 7.93784C126.767 7.93784 127.546 8.01636 128.467 8.17342L128.929 8.26176L128.9 9.60328Z" fill="currentColor"/> <path d="M135.278 6.20368L133.717 11.7857H137.609L136.048 6.20368H135.275H135.278ZM131.59 15.4274L134.413 5.23517H136.909L139.732 15.4274H138.603L137.86 12.8065H133.459L132.716 15.4274H131.587H131.59Z" fill="currentColor"/> <path d="M141.165 15.4274V8.06217H142.265V9.0634C143.127 8.47444 144.035 8.08508 144.986 7.89857V9.01759C144.57 9.09612 144.137 9.22046 143.685 9.38733C143.232 9.5542 142.889 9.70144 142.651 9.82905L142.278 10.0188V15.4241H141.162L141.165 15.4274Z" fill="currentColor"/> <path d="M147.185 10.4344C147.185 11.0135 147.317 11.4258 147.578 11.6712C147.838 11.9166 148.274 12.0409 148.878 12.0409C149.483 12.0409 149.915 11.9166 150.173 11.6712C150.43 11.4258 150.559 11.0102 150.559 10.4278C150.559 9.8454 150.43 9.42986 150.173 9.18446C149.915 8.93906 149.483 8.81473 148.878 8.81473C148.274 8.81473 147.838 8.93906 147.578 9.191C147.313 9.44295 147.185 9.85522 147.185 10.4344ZM147.079 16.5759C147.079 17.0961 147.224 17.456 147.518 17.6589C147.812 17.8618 148.35 17.9599 149.139 17.9599C149.928 17.9599 150.493 17.8519 150.833 17.636C151.177 17.42 151.345 17.0601 151.345 16.553C151.345 16.0458 151.219 15.7186 150.972 15.5714C150.724 15.4241 150.239 15.3521 149.516 15.3521L147.911 15.2802C147.584 15.5157 147.363 15.7219 147.251 15.8986C147.135 16.0753 147.079 16.301 147.079 16.5759ZM149.176 18.8859C147.987 18.8859 147.155 18.7256 146.686 18.4082C146.214 18.0875 145.979 17.5084 145.979 16.6609C145.979 16.2585 146.069 15.9313 146.247 15.6826C146.425 15.4307 146.726 15.1493 147.155 14.8352C146.878 14.6487 146.739 14.3117 146.739 13.8176C146.739 13.6507 146.864 13.3399 147.112 12.8883L147.244 12.6528C146.462 12.2994 146.069 11.5566 146.069 10.4278C146.069 8.74929 146.996 7.90839 148.849 7.90839C149.324 7.90839 149.767 7.95747 150.173 8.05563L150.397 8.09816L152.596 8.03927V8.9816L151.183 8.95215C151.51 9.27608 151.675 9.76687 151.675 10.4245C151.675 11.3472 151.444 11.9918 150.985 12.3616C150.523 12.728 149.796 12.9145 148.806 12.9145C148.538 12.9145 148.294 12.8949 148.076 12.8556C147.898 13.2875 147.809 13.5689 147.809 13.6965C147.809 14.0008 147.901 14.1906 148.089 14.2626C148.278 14.3378 148.849 14.3738 149.8 14.3738C150.751 14.3738 151.434 14.5211 151.85 14.8155C152.266 15.11 152.474 15.6826 152.474 16.5399C152.474 18.1006 151.375 18.8826 149.176 18.8826" fill="currentColor"/> <path d="M158.599 11.3145C158.599 10.4115 158.451 9.77342 158.16 9.40041C157.869 9.02741 157.391 8.8409 156.734 8.8409C156.077 8.8409 155.578 9.03722 155.248 9.42986C154.918 9.8225 154.746 10.4507 154.736 11.3145H158.602H158.599ZM159.002 14.5113L159.431 14.4687L159.461 15.3391C158.332 15.4961 157.364 15.5746 156.562 15.5746C155.492 15.5746 154.733 15.2671 154.287 14.6552C153.841 14.0401 153.617 13.0879 153.617 11.789C153.617 9.20737 154.653 7.91493 156.724 7.91493C157.724 7.91493 158.474 8.19305 158.969 8.74929C159.464 9.30225 159.712 10.1759 159.712 11.3636L159.652 12.2045H154.746C154.746 13.0192 154.894 13.6245 155.192 14.0172C155.489 14.4098 156.007 14.6061 156.747 14.6061C157.486 14.6061 158.236 14.5767 158.999 14.5178" fill="currentColor"/> <path d="M162.568 15.4274H161.452V8.06217H162.551V8.57587C163.353 8.13415 164.123 7.91493 164.856 7.91493C165.846 7.91493 166.513 8.17996 166.857 8.71002C167.197 9.24009 167.368 10.1824 167.368 11.537V15.4274H166.269V11.5697C166.269 10.5489 166.167 9.84867 165.965 9.46912C165.761 9.09285 165.328 8.90307 164.664 8.90307C164.347 8.90307 164.014 8.94888 163.661 9.04377C163.307 9.13538 163.04 9.227 162.852 9.31534L162.568 9.44622V15.4274Z" fill="currentColor"/> <path d="M173.285 9.01759H170.921V12.5382C170.921 13.3824 170.984 13.9387 171.106 14.2037C171.232 14.4687 171.525 14.6029 171.991 14.6029L173.315 14.5145L173.388 15.4274C172.724 15.5354 172.219 15.591 171.872 15.591C171.1 15.591 170.565 15.4045 170.267 15.0315C169.97 14.6585 169.822 13.9452 169.822 12.8949V9.02087H168.765V8.06545H169.822V5.81105H170.921V8.06545H173.285V9.02087V9.01759Z" fill="currentColor"/> <path d="M174.652 8.06216H175.768V15.4274H174.652V8.06216ZM174.652 5.11411H175.768V6.39672H174.652V5.11411Z" fill="currentColor"/> <path d="M179.024 15.4274H177.908V8.06217H179.007V8.57587C179.81 8.13415 180.579 7.91493 181.312 7.91493C182.302 7.91493 182.969 8.17996 183.313 8.71002C183.653 9.24009 183.825 10.1824 183.825 11.537V15.4274H182.725V11.5697C182.725 10.5489 182.623 9.84867 182.421 9.46912C182.217 9.09285 181.784 8.90307 181.12 8.90307C180.803 8.90307 180.47 8.94888 180.117 9.04377C179.763 9.13538 179.496 9.227 179.308 9.31534L179.024 9.44622V15.4274Z" fill="currentColor"/> <path d="M186.558 13.2908C186.558 14.1939 186.935 14.6454 187.688 14.6454C188.361 14.6454 189.025 14.5309 189.679 14.3051L190.022 14.1873V11.7562L187.823 11.9624C187.377 12.0016 187.057 12.1292 186.856 12.3452C186.657 12.5611 186.558 12.8753 186.558 13.2875M191.138 10.2838V14.0564C191.168 14.4196 191.455 14.6356 192 14.7043L191.957 15.5746C191.174 15.5746 190.583 15.3783 190.187 14.9857C189.296 15.3783 188.404 15.5746 187.513 15.5746C186.829 15.5746 186.308 15.3849 185.951 14.9988C185.594 14.6159 185.416 14.0663 185.416 13.3497C185.416 12.6331 185.598 12.1063 185.967 11.766C186.334 11.4258 186.908 11.2196 187.691 11.1411L190.025 10.9186V10.2838C190.025 9.78323 189.916 9.42331 189.698 9.20736C189.481 8.99141 189.183 8.88343 188.807 8.88343C188.015 8.88343 187.192 8.93251 186.341 9.03067L185.878 9.07648L185.832 8.23558C186.922 8.01963 187.889 7.91165 188.731 7.91165C189.573 7.91165 190.184 8.10143 190.567 8.48425C190.947 8.86707 191.138 9.46584 191.138 10.2806" fill="currentColor"/> <path d="M37.426 11.8938C36.65 12.5155 35.4515 13.1143 33.9591 13.6181C30.8884 14.6586 26.8536 15.2672 22.5018 15.3457L27.3852 5.91589C29.8384 6.2071 32.0803 6.68153 33.9591 7.31957C35.4515 7.82673 36.65 8.42223 37.426 9.04391C37.8552 9.39074 38.3703 9.91753 38.3703 10.4672C38.3703 11.0169 37.8585 11.547 37.426 11.8905M9.05025 13.6181C7.55783 13.111 6.35928 12.5155 5.58335 11.8938C5.15412 11.547 4.63904 11.0202 4.63904 10.4705C4.63904 9.9208 5.15082 9.39074 5.58335 9.04718C6.35928 8.4255 7.55783 7.82673 9.05025 7.32284C11.3054 6.5572 14.0789 6.02714 17.1166 5.76865V15.1756C14.0789 14.9138 11.3021 14.3838 9.05025 13.6214M28.2436 4.25699L30.1224 0.631635C30.2776 0.307709 29.9969 -0.0554812 29.6403 0.00995847C27.1673 0.468036 24.3937 0.801779 21.5047 0.801779C20.174 0.801779 18.8665 0.647995 17.6019 0.530204C17.3411 0.5073 17.1166 0.710163 17.1166 0.96865V4.01814C7.34322 4.78051 0 8.03614 0 11.9331C0 15.83 7.34322 19.0889 17.1166 19.848V23.4439C17.1166 23.7515 17.3675 24.0001 17.6779 24.0001C17.8892 24.0001 18.0807 23.8824 18.1797 23.6959L20.0948 19.9985C20.5603 20.0116 21.0325 20.0149 21.5047 20.0149C33.3813 20.0149 43.0093 16.3961 43.0093 11.9298C43.0093 8.35025 36.8217 5.31384 28.247 4.25045" fill="currentColor"/> </g> </svg></template>
+<template id="tpl-logo-v"><svg class="logo-v" aria-label="Aeropuertos Argentina" role="img" viewBox="0 0 137 32" fill="none" xmlns="http://www.w3.org/2000/svg"> <g id="Logo" > <path id="Vector" d="M67.4551 4.37215L66.2779 9.233H69.3101L68.1469 4.37215H67.4551ZM63.9233 12.6633L66.2638 3.06738H69.3242L71.6787 12.6633H70.1286L69.615 10.6042H65.973L65.4594 12.6633H63.9233Z" fill="currentColor"/> <path id="Vector_2" d="M76.9529 8.6305C76.9529 7.94016 76.845 7.45621 76.6269 7.18102C76.4112 6.90583 76.043 6.76824 75.5271 6.76824C75.0111 6.76824 74.6336 6.91295 74.3991 7.20237C74.1645 7.49179 74.0402 7.96862 74.0332 8.6305H76.9552H76.9529ZM77.7831 11.4037L78.17 11.361L78.1982 12.495C77.1452 12.7085 76.2142 12.8176 75.4028 12.8176C74.3779 12.8176 73.6416 12.5329 73.1937 11.9636C72.7457 11.3942 72.5229 10.4833 72.5229 9.23306C72.5229 6.74926 73.5243 5.50854 75.5271 5.50854C77.5298 5.50854 78.435 6.57845 78.435 8.7159L78.3389 9.80953H74.0473C74.0567 10.3884 74.181 10.813 74.4202 11.0835C74.6594 11.3539 75.1073 11.4891 75.7639 11.4891C76.4206 11.4891 77.0936 11.4607 77.7854 11.4061" fill="currentColor"/> <path id="Vector_3" d="M79.8892 12.6633V5.6603H81.3854V6.5001C82.171 5.98768 82.9542 5.65556 83.7399 5.5061V7.03149C82.9449 7.19044 82.2671 7.39683 81.7043 7.64829L81.3994 7.77403V12.6633H79.8892Z" fill="currentColor"/> <path id="Vector_4" d="M86.397 10.9695C86.6104 11.342 87.0255 11.5294 87.6422 11.5294C88.259 11.5294 88.6765 11.342 88.8875 10.9695C89.0986 10.5971 89.2065 9.98501 89.2065 9.13336C89.2065 8.2817 89.0939 7.68151 88.8664 7.32566C88.6413 6.97219 88.2309 6.79426 87.6399 6.79426C87.0489 6.79426 86.6409 6.97219 86.4134 7.32566C86.1883 7.68151 86.0734 8.2817 86.0734 9.13336C86.0734 9.98501 86.1789 10.5947 86.3923 10.9695M85.269 6.41707C85.745 5.80976 86.5353 5.5061 87.6422 5.5061C88.7491 5.5061 89.5418 5.80976 90.0155 6.41707C90.4916 7.02438 90.7284 7.93534 90.7284 9.14759C90.7284 10.3598 90.4986 11.2755 90.0366 11.8923C89.5746 12.5091 88.7773 12.8175 87.6399 12.8175C86.5025 12.8175 85.7052 12.5091 85.2455 11.8923C84.7835 11.2755 84.5537 10.3622 84.5537 9.14759C84.5537 7.93297 84.7906 7.02438 85.2666 6.41707" fill="currentColor"/> <path id="Vector_5" d="M95.2452 6.8655C94.8114 6.8655 94.3775 6.96277 93.9437 7.15967L93.735 7.25693V11.3895C94.1032 11.4654 94.5112 11.501 94.9544 11.501C95.5829 11.501 96.0168 11.3183 96.256 10.9554C96.4952 10.5924 96.6148 9.97085 96.6148 9.0931C96.6148 7.60803 96.1575 6.8655 95.2429 6.8655M92.2271 15.6762V5.66274H93.7232V6.09688C94.3588 5.70545 94.9544 5.50854 95.5102 5.50854C96.4248 5.50854 97.0932 5.79085 97.5177 6.35546C97.9421 6.92007 98.1555 7.86899 98.1555 9.19985C98.1555 10.5307 97.914 11.4654 97.4285 12.0087C96.9431 12.5495 96.1528 12.8224 95.0529 12.8224C94.6754 12.8224 94.2368 12.7797 93.7373 12.6966V15.681H92.2294L92.2271 15.6762Z" fill="currentColor"/> <path id="Vector_6" d="M103.857 5.66272H105.353V12.6658H103.857V12.2316C103.184 12.6231 102.56 12.82 101.988 12.82C101.038 12.82 100.4 12.5614 100.076 12.0418C99.7526 11.5247 99.5908 10.6161 99.5908 9.31844V5.66272H101.101V9.33267C101.101 10.1725 101.169 10.7394 101.31 11.0289C101.448 11.3183 101.772 11.463 102.278 11.463C102.785 11.463 103.233 11.3705 103.65 11.1831L103.859 11.0977V5.66272H103.857Z" fill="currentColor"/> <path id="Vector_7" d="M111.276 8.6305C111.276 7.94016 111.168 7.45621 110.95 7.18102C110.734 6.90583 110.366 6.76824 109.85 6.76824C109.334 6.76824 108.957 6.91295 108.722 7.20237C108.488 7.49179 108.363 7.96862 108.354 8.6305H111.276ZM112.109 11.4037L112.496 11.361L112.524 12.495C111.471 12.7085 110.54 12.8176 109.726 12.8176C108.701 12.8176 107.965 12.5329 107.517 11.9636C107.069 11.3942 106.846 10.4833 106.846 9.23306C106.846 6.74926 107.848 5.50854 109.85 5.50854C111.853 5.50854 112.758 6.57845 112.758 8.7159L112.662 9.80953H108.371C108.38 10.3884 108.504 10.813 108.743 11.0835C108.983 11.3539 109.431 11.4891 110.087 11.4891C110.744 11.4891 111.417 11.4607 112.109 11.4061" fill="currentColor"/> <path id="Vector_8" d="M114.212 12.6633V5.6603H115.709V6.5001C116.492 5.98768 117.277 5.65556 118.063 5.5061V7.03149C117.268 7.19044 116.59 7.39683 116.028 7.64829L115.723 7.77403V12.6633H114.212Z" fill="currentColor"/> <path id="Vector_9" d="M119.353 3.62964H120.849V5.66033H122.76V6.96273H120.849V10.0443C120.849 10.6137 120.891 10.9909 120.973 11.1783C121.055 11.3657 121.269 11.4582 121.609 11.4582L122.744 11.4155L122.812 12.6349C122.193 12.7559 121.722 12.8176 121.4 12.8176C120.615 12.8176 120.078 12.6349 119.787 12.2719C119.496 11.909 119.351 11.221 119.351 10.2128V3.62964H119.353Z" fill="currentColor"/> <path id="Vector_10" d="M125.5 10.9695C125.711 11.342 126.126 11.5294 126.745 11.5294C127.364 11.5294 127.779 11.342 127.99 10.9695C128.201 10.5971 128.309 9.98501 128.309 9.13336C128.309 8.2817 128.196 7.68151 127.969 7.32566C127.744 6.97219 127.333 6.79426 126.742 6.79426C126.151 6.79426 125.743 6.97219 125.516 7.32566C125.288 7.68151 125.176 8.2817 125.176 9.13336C125.176 9.98501 125.281 10.5947 125.495 10.9695M124.372 6.41707C124.848 5.80976 125.638 5.5061 126.745 5.5061C127.852 5.5061 128.644 5.80976 129.118 6.41707C129.594 7.02438 129.831 7.93534 129.831 9.14759C129.831 10.3598 129.601 11.2755 129.139 11.8923C128.677 12.5091 127.88 12.8175 126.742 12.8175C125.605 12.8175 124.808 12.5091 124.348 11.8923C123.886 11.2755 123.656 10.3622 123.656 9.14759C123.656 7.93297 123.893 7.02438 124.369 6.41707" fill="currentColor"/> <path id="Vector_11" d="M136.132 7.10503C135.044 6.95558 134.254 6.87966 133.764 6.87966C133.274 6.87966 132.936 6.93897 132.746 7.05521C132.556 7.17146 132.462 7.3565 132.462 7.60796C132.462 7.85942 132.565 8.03735 132.774 8.13936C132.983 8.24374 133.471 8.36235 134.242 8.49757C135.011 8.63279 135.56 8.8463 135.884 9.13335C136.207 9.42277 136.369 9.93756 136.369 10.6753C136.369 11.4131 136.135 11.9564 135.67 12.3004C135.204 12.6467 134.524 12.8199 133.628 12.8199C133.065 12.8199 132.354 12.7416 131.496 12.5827L131.067 12.5115L131.123 11.2376C132.23 11.387 133.03 11.463 133.52 11.463C134.01 11.463 134.357 11.4013 134.566 11.2803C134.775 11.1593 134.878 10.9577 134.878 10.6777C134.878 10.3978 134.777 10.2033 134.58 10.0965C134.381 9.98975 133.907 9.87114 133.154 9.74541C132.401 9.61967 131.85 9.4204 131.498 9.14996C131.147 8.87951 130.973 8.3837 130.973 7.6649C130.973 6.94609 131.215 6.40995 131.7 6.0541C132.186 5.70063 132.805 5.52271 133.562 5.52271C134.153 5.52271 134.878 5.59862 135.736 5.74807L136.165 5.8311L136.137 7.10503H136.132Z" fill="currentColor"/> <path id="Vector_12" d="M67.359 16.8694L65.905 22.1786H69.5329L68.0789 16.8694H67.359ZM63.9233 25.6374L66.5546 15.9442H68.8809L71.5122 25.6374H70.4592L69.7674 23.1442H65.6681L64.9763 25.6374H63.9233Z" fill="currentColor"/> <path id="Vector_13" d="M72.8422 25.6375V18.6344H73.867V19.5857C74.6714 19.0259 75.5156 18.6581 76.3997 18.4802V19.543C76.0128 19.6189 75.6071 19.7352 75.1873 19.8917C74.7675 20.0507 74.4463 20.1907 74.2258 20.3116L73.8787 20.4943V25.6351H72.8398L72.8422 25.6375Z" fill="currentColor"/> <path id="Vector_14" d="M78.4491 20.8905C78.4491 21.4409 78.571 21.8323 78.8173 22.0672C79.0612 22.2997 79.4645 22.4183 80.0297 22.4183C80.5949 22.4183 80.9936 22.3021 81.2351 22.0672C81.4743 21.8347 81.5939 21.4385 81.5939 20.8834C81.5939 20.3283 81.4743 19.9321 81.2351 19.6996C80.9959 19.4672 80.5925 19.3485 80.0297 19.3485C79.4669 19.3485 79.0635 19.4672 78.8173 19.7068C78.5734 19.9464 78.4491 20.3402 78.4491 20.8905ZM78.3529 26.7311C78.3529 27.227 78.489 27.5686 78.761 27.7607C79.033 27.9529 79.5372 28.0478 80.2713 28.0478C81.0053 28.0478 81.5306 27.9434 81.8495 27.7394C82.1685 27.533 82.3279 27.1914 82.3279 26.7098C82.3279 26.2282 82.213 25.9174 81.9809 25.7775C81.751 25.6375 81.2984 25.5663 80.6254 25.5663L79.1292 25.4952C78.8243 25.7182 78.6179 25.9151 78.5124 26.0835C78.4069 26.2519 78.3529 26.4654 78.3529 26.7288M80.3041 28.9303C79.1972 28.9303 78.4233 28.7784 77.9848 28.4748C77.5462 28.1711 77.3281 27.6184 77.3281 26.8142C77.3281 26.4322 77.4102 26.1215 77.5767 25.8819C77.7432 25.6446 78.0246 25.3766 78.421 25.0776C78.163 24.8997 78.034 24.5795 78.034 24.1121C78.034 23.9532 78.1489 23.659 78.3811 23.2296L78.5054 23.0066C77.776 22.6698 77.4126 21.9652 77.4126 20.8905C77.4126 19.294 78.2756 18.4945 80.0016 18.4945C80.4448 18.4945 80.8552 18.542 81.2328 18.6345L81.4415 18.6748L83.4911 18.6179V19.5146L82.1755 19.4861C82.4804 19.7945 82.6328 20.2619 82.6328 20.8858C82.6328 21.7635 82.4194 22.378 81.9879 22.7291C81.5587 23.0778 80.881 23.2533 79.9594 23.2533C79.7108 23.2533 79.4833 23.2344 79.2816 23.1964C79.1151 23.6068 79.033 23.8749 79.033 23.9959C79.033 24.2853 79.1222 24.4656 79.2957 24.5344C79.4716 24.6056 80.0016 24.6388 80.888 24.6388C81.7745 24.6388 82.41 24.7787 82.7993 25.0587C83.1863 25.3386 83.3809 25.8842 83.3809 26.6979C83.3809 28.183 82.3561 28.9255 80.3064 28.9255" fill="currentColor"/> <path id="Vector_15" d="M89.082 21.7303C89.082 20.8715 88.946 20.2642 88.674 19.9083C88.4019 19.5549 87.9587 19.3769 87.3443 19.3769C86.7299 19.3769 86.2679 19.5643 85.9583 19.9368C85.6488 20.3093 85.4893 20.9071 85.4799 21.7303H89.0797H89.082ZM89.4572 24.7692L89.8583 24.7265L89.8864 25.552C88.8334 25.7015 87.9329 25.775 87.1848 25.775C86.1881 25.775 85.4823 25.4832 85.0672 24.8997C84.6521 24.3161 84.4434 23.4075 84.4434 22.1763C84.4434 19.7209 85.4072 18.4921 87.3373 18.4921C88.2683 18.4921 88.9671 18.7554 89.4291 19.2844C89.8911 19.8111 90.1209 20.6414 90.1209 21.7706L90.067 22.5701H85.4987C85.4987 23.3458 85.637 23.9199 85.9138 24.2923C86.1905 24.6672 86.6736 24.8522 87.3607 24.8522C88.0478 24.8522 88.7467 24.8261 89.4596 24.7692" fill="currentColor"/> <path id="Vector_16" d="M92.7781 25.6375H91.7393V18.6345H92.7641V19.1255C93.5122 18.7056 94.2274 18.4945 94.9099 18.4945C95.8339 18.4945 96.453 18.746 96.7719 19.2513C97.0908 19.7566 97.2503 20.6533 97.2503 21.9415V25.6399H96.2255V21.9699C96.2255 20.9973 96.1293 20.333 95.9417 19.9725C95.7518 19.6142 95.3484 19.4339 94.7293 19.4339C94.4338 19.4339 94.1219 19.479 93.7936 19.5668C93.4653 19.6546 93.2143 19.7423 93.0385 19.8254L92.7758 19.9511V25.6375H92.7781Z" fill="currentColor"/> <path id="Vector_17" d="M102.761 19.5455H100.559V22.8928C100.559 23.697 100.616 24.2236 100.733 24.4751C100.848 24.7266 101.122 24.8523 101.556 24.8523L102.79 24.7693L102.858 25.6375C102.238 25.7395 101.769 25.7917 101.446 25.7917C100.726 25.7917 100.229 25.6138 99.9519 25.2603C99.6752 24.9045 99.5368 24.2284 99.5368 23.2297V19.5455H98.5542V18.6345H99.5368V16.4923H100.562V18.6345H102.764V19.5455H102.761Z" fill="currentColor"/> <path id="Vector_18" d="M104.337 18.7482H105.376V25.7513H104.337V18.7482ZM104.337 15.9465H105.376V17.1659H104.337V15.9465Z" fill="currentColor"/> <path id="Vector_19" d="M108.106 25.6375H107.067V18.6345H108.092V19.1255C108.84 18.7056 109.555 18.4945 110.238 18.4945C111.161 18.4945 111.781 18.746 112.1 19.2513C112.418 19.7566 112.578 20.6533 112.578 21.9415V25.6399H111.553V21.9699C111.553 20.9973 111.459 20.333 111.269 19.9725C111.079 19.6142 110.676 19.4339 110.057 19.4339C109.761 19.4339 109.45 19.479 109.121 19.5668C108.793 19.6546 108.542 19.7423 108.366 19.8254L108.103 19.9511V25.6375H108.106Z" fill="currentColor"/> <path id="Vector_20" d="M115.125 23.6068C115.125 24.4656 115.476 24.895 116.178 24.895C116.806 24.895 117.423 24.7882 118.033 24.5723L118.352 24.4609V22.1502L116.302 22.3471C115.887 22.3851 115.587 22.5061 115.401 22.7101C115.216 22.9141 115.125 23.2154 115.125 23.6068ZM119.39 20.7506V24.3375C119.419 24.6838 119.686 24.8879 120.192 24.9543L120.15 25.7799C119.421 25.7799 118.872 25.5924 118.504 25.22C117.674 25.5948 116.841 25.7799 116.011 25.7799C115.373 25.7799 114.89 25.5972 114.557 25.2342C114.224 24.8713 114.058 24.347 114.058 23.6661C114.058 22.9853 114.229 22.4823 114.569 22.1597C114.911 21.8395 115.446 21.6402 116.175 21.5643L118.349 21.3531V20.7506C118.349 20.2737 118.248 19.9345 118.044 19.7281C117.84 19.5217 117.564 19.4197 117.214 19.4197C116.475 19.4197 115.709 19.4672 114.916 19.5597L114.487 19.6024L114.445 18.8029C115.46 18.5989 116.361 18.4945 117.144 18.4945C117.927 18.4945 118.497 18.6772 118.853 19.0401C119.21 19.4031 119.386 19.9748 119.386 20.7482" fill="currentColor"/> <path id="Vector_21" d="M48.8795 15.8567C47.8664 16.687 46.3022 17.4817 44.3534 18.1578C40.3433 19.5456 35.0714 20.3546 29.3915 20.4614L35.7679 7.89052C38.9737 8.2772 41.9004 8.91061 44.3558 9.75989C46.3046 10.4336 47.8688 11.2307 48.8819 12.0587C49.4447 12.5189 50.1131 13.2211 50.1131 13.9565C50.1131 14.6919 49.4424 15.3941 48.8819 15.8543M11.8194 18.1555C9.87065 17.4794 8.30645 16.6846 7.29335 15.8543C6.73052 15.3941 6.06216 14.6919 6.06216 13.9565C6.06216 13.2211 6.73286 12.5189 7.29335 12.0587C8.30645 11.2283 9.87065 10.4336 11.8194 9.75989C14.7626 8.7398 18.3882 8.03286 22.3561 7.6865V20.2289C18.3882 19.8825 14.7626 19.1756 11.8194 18.1555ZM36.8889 5.67479L39.3419 0.840033C39.5436 0.405901 39.1777 -0.0756764 38.711 0.0120988C35.4795 0.621781 31.8562 1.06777 28.0853 1.06777C26.3475 1.06777 24.6403 0.863756 22.9893 0.707184C22.6493 0.673971 22.3538 0.946786 22.3538 1.29077V5.35927C9.59158 6.37224 0 10.7112 0 15.9113C0 21.1114 9.59158 25.4479 22.3561 26.4633V31.2553C22.3561 31.6657 22.6844 31.9979 23.0901 31.9979C23.3669 31.9979 23.6178 31.8413 23.7444 31.5946L26.2443 26.6649C26.8541 26.6792 27.4661 26.6886 28.0876 26.6886C43.5983 26.6886 56.1729 21.8634 56.1729 15.9113C56.1729 11.1382 48.0892 7.09105 36.8912 5.67479" fill="currentColor"/> </g> </svg></template>
+<script src="lib/jsqr.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API_URL = "https://script.google.com/macros/s/AKfycbwliqJy9c9QG--oHdLY1dwOXMZREHgIIO4AYKst9UMWJuh8O_Gvk_ulsJebZgzefP0F/exec";
+  var LS = "pasarelas-brc-sesion";
+  var QR_PREFIX = "AA2000-BRC-PASARELA-";
+  var PASOS = [
+    { k: "block_on", t: "Block on tren principal", s: "Avión detenido con calzas", fase: "a" },
+    { k: "autonivel", t: "Inicio auto-nivelación", s: "Pasarela acoplada, nivelando", fase: "a" },
+    { k: "abre_puertas", t: "Abre puertas", s: "Puerta del avión abierta", fase: "a" },
+    { k: "inicio_desacople", t: "Inicio desacople", s: "Puerta cerrada, retirando pasarela", fase: "d" },
+    { k: "push_back", t: "Inicio push back", s: "Avión sale de la posición", fase: "d" }
+  ];
+  var CIAS = { AR: "Aerolíneas Argentinas", WJ: "JetSMART", FO: "Flybondi", LA: "LATAM", H2: "Sky Airline", OY: "Andes", JA: "JetSMART Chile", G3: "GOL", "5U": "LADE", AD: "Azul", JJ: "LATAM Brasil" };
+  var ROL_TXT = { administrador: "Administrador", supervisor: "Supervisor", operador: "Operador" };
+  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+  var S = { data: null, tab: "operar", pasarela: null, operar: false, stats: { per: "7", p: "", cia: "" }, planilla: { p: "", desde: "", hasta: "" }, vuelosMov: "A", busy: false };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var app = $("#app");
+
+  /* ---------- utilidades ---------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ses() { try { var s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && s.sid && s.secreto) return s; } catch (e) {} return null; }
+  function guardarSes(s) { try { if (s) localStorage.setItem(LS, JSON.stringify(s)); else localStorage.removeItem(LS); } catch (e) {} }
+  function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+  function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : rnd(16)); }
+  function hhmm(v) { return v ? String(v).slice(11, 16) : ""; }
+  function parseL(v) { if (!v) return null; var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; }
+  function fmtL(d) { function p(n) { return ("0" + n).slice(-2); } return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+  function mins(a, b) { var x = parseL(a), y = parseL(b); if (!x || !y) return null; return Math.round((y - x) / 60000); }
+  function progL(fecha, hora, ref) { // fecha + HH:MM programada, ajustando cruce de medianoche
+    if (!fecha || !/^\d{2}:\d{2}$/.test(hora || "")) return null;
+    var d = parseL(fecha + " " + hora); var r = parseL(ref);
+    if (r && d) { var diff = (r - d) / 3600000; if (diff > 12) d = new Date(d.getTime() + 86400000); else if (diff < -12) d = new Date(d.getTime() - 86400000); }
+    return d ? fmtL(d) : null;
+  }
+  function fmtMin(m) { if (m == null || isNaN(m)) return "—"; var s = m < 0 ? "−" : ""; m = Math.abs(Math.round(m)); return m >= 60 ? s + Math.floor(m / 60) + " h " + ("0" + (m % 60)).slice(-2) : s + m + " min"; }
+  function fmtFecha(f) { var p = String(f || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] : f; }
+  function fmtFechaLarga(f) { var d = parseL(f + " 00:00"); return d ? DIAS[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()] : f; }
+  function hoy() { return (S.data && S.data.hoy) || fmtL(new Date()).slice(0, 10); }
+  function addDays(f, n) { var d = parseL(f + " 12:00"); d.setDate(d.getDate() + n); return fmtL(d).slice(0, 10); }
+  function avg(a) { a = a.filter(function (x) { return x != null && !isNaN(x); }); return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
+  function jefe() { var y = S.data && S.data.yo; return y && (y.rol === "administrador" || y.rol === "supervisor"); }
+  function admin() { var y = S.data && S.data.yo; return y && y.rol === "administrador"; }
+  function ciaName(c) { return CIAS[c] || c; }
+  function ciaBadge(c) { return '<div class="cia cia--' + esc(c) + '">' + esc(c || "?") + "</div>"; }
+  function ops() { return (S.data && S.data.operaciones) || []; }
+  function opAbierta(p) { return ops().filter(function (o) { return o.pasarela === p && o.estado === "abierta"; })[0]; }
+  function fsDe(p) { return ((S.data && S.data.novedades) || []).filter(function (n) { return n.pasarela === p && n.estado === "abierta" && n.fuera_servicio === "1"; })[0]; }
+  function nextPaso(o) { for (var i = 0; i < PASOS.length; i++) if (!o[PASOS[i].k]) return PASOS[i]; return null; }
+  function toast(t, bad) { Array.prototype.forEach.call(document.querySelectorAll(".toast"), function (x) { x.remove(); }); var d = document.createElement("div"); d.className = "toast" + (bad ? " toast--bad" : ""); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
+  function vibrar() { try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
+
+  var IC = {
+    scan: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg>',
+    op: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 11h8l5-3h3"/><path d="M2 15h8l5-3h3"/><path d="M18 6.5h3.5v8H18z"/><path d="M5 15v5M9 15v5"/></svg>',
+    sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>',
+    stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    plane: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>',
+    check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    dot: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/></svg>',
+    x: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    bridge: '<svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 30h22l10-8h8"/><path d="M4 22h20l8-6"/><path d="M10 30v10M22 30v10"/><path d="M36 22v-6h8v14h-8"/></svg>'
+  };
+
+  /* ---------- API ---------- */
+  function api(accion, input) {
+    var s = ses() || {};
+    input = Object.assign({ sid: s.sid, secreto: s.secreto }, input || {});
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(new Error("La conexión tardó demasiado.")); }, 45000);
+      fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: accion, input: input }), redirect: "follow" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (r) { clearTimeout(t); if (r.outcome === "saved") res(r.data); else rej(new Error(r.refusal || "No se pudo guardar.")); })
+        .catch(function (e) { clearTimeout(t); rej(e); });
+    });
+  }
+  function run(accion, input, okMsg) {
+    if (S.busy) return Promise.resolve(null);
+    S.busy = true;
+    return api(accion, input).then(function (d) {
+      S.busy = false;
+      if (d && d.yo === null) { S.data = d; guardarSes(null); render(); return null; }
+      if (d && d.vuelos == null && S.data) d.vuelos = S.data.vuelos;
+      S.data = d; render(); if (okMsg) toast(okMsg); return d;
+    }).catch(function (e) { S.busy = false; toast(e.message, true); return null; });
+  }
+  function cargar(silencioso) {
+    if (!silencioso) loading(true);
+    return api("load", {}).then(function (d) { S.data = d; loading(false); render(); })
+      .catch(function (e) { loading(false); if (!S.data) { S.data = { yo: null }; render(); } toast("Sin conexión: " + e.message, true); });
+  }
+  function loading(on) { var l = $("#loading"); if (l) l.hidden = !on; }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (!S.data || !S.data.yo) return renderLogin();
+    var y = S.data.yo;
+    var body = "";
+    if (S.tab === "operar") body = S.pasarela ? vistaPasarela() : vistaInicio();
+    else if (S.tab === "planilla") body = vistaPlanilla();
+    else if (S.tab === "stats") body = vistaStats();
+    else if (S.tab === "vuelos") body = vistaVuelos();
+    else body = vistaMas();
+    var d = parseL(S.data.ahora || fmtL(new Date()));
+    var saludo = d && d.getHours() < 12 ? "Buen día" : d && d.getHours() < 20 ? "Buenas tardes" : "Buenas noches";
+    var head = '<header class="top no-print"><div class="top__row"><div class="top__brand">' + LOGO_H + '<span class="top__app">Pasarelas BRC</span></div>' +
+      '<div class="top__me"><div class="avatar">' + esc(y.iniciales) + "</div></div></div>" +
+      (S.tab === "operar" && !S.pasarela ? '<p class="top__hello">' + saludo + ", " + esc(String(y.nombre).split(" ")[0]) + '</p><p class="top__date">' + esc(cap(fmtFechaLarga(hoy()))) + " · Aeropuerto Bariloche</p>" : "") + "</header>";
+    var nav = '<nav class="nav no-print">' + [["operar", "Operar", IC.op], ["planilla", "Planilla", IC.sheet], ["stats", "Estadísticas", IC.stats], ["vuelos", "Vuelos", IC.plane], ["mas", "Más", IC.more]].map(function (n) {
+      return '<button data-tab="' + n[0] + '" aria-current="' + (S.tab === n[0]) + '">' + n[2] + "<span>" + n[1] + "</span></button>";
+    }).join("") + "</nav>";
+    app.innerHTML = '<div class="app">' + head + '<main class="wrap">' + body + "</main>" + nav + "</div>";
+    bindTimers();
+  }
+  function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+  /* ---------- entrada ---------- */
+  function renderLogin() {
+    var primer = S.data && S.data.primerUso;
+    var stars = ""; for (var i = 0; i < 40; i++) stars += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;top:" + (Math.random() * 55).toFixed(1) + "%;animation-delay:" + (Math.random() * 4).toFixed(1) + 's"></i>';
+    var lights = ""; for (var j = 0; j < 14; j++) lights += '<span style="animation-delay:' + (j * 0.17).toFixed(2) + 's"></span>';
+    app.innerHTML = '<section class="login">' +
+      '<div class="login__sky" aria-hidden="true">' + stars + "</div>" +
+      '<svg class="login__bridge" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+      '<defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5bc2e7" stop-opacity=".35"/><stop offset="1" stop-color="#5bc2e7" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="M0 150 L150 150 L240 118 L300 118" stroke="#5bc2e7" stroke-opacity=".55" stroke-width="2" fill="none"/>' +
+      '<path d="M0 176 L150 176 L240 146 L300 146" stroke="#5bc2e7" stroke-opacity=".35" stroke-width="2" fill="none"/>' +
+      '<path d="M0 150 L150 150 L240 118 L300 118 L300 146 L240 146 L150 176 L0 176Z" fill="url(#g1)"/>' +
+      '<path d="M60 176 V230 M130 176 V230 M215 155 V230" stroke="#5bc2e7" stroke-opacity=".3" stroke-width="2"/>' +
+      '<path d="M296 112 C 330 104, 372 100, 420 104 L 420 160 C 380 162, 330 160, 296 152 Z" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".25"/>' +
+      '<circle cx="320" cy="126" r="3" fill="#fff" fill-opacity=".5"/><circle cx="336" cy="124" r="3" fill="#fff" fill-opacity=".5"/><circle cx="352" cy="122" r="3" fill="#fff" fill-opacity=".5"/>' +
+      '<path d="M0 232 H400" stroke="#ffffff" stroke-opacity=".12"/></svg>' +
+      '<div class="login__runway" aria-hidden="true">' + lights + "</div>" +
+      '<div class="login__card"><div class="login__brand">' + LOGO_V +
+      '<h1 class="login__title">Pasarelas <b>BRC</b></h1><p class="login__sub">Control de acople y desacople de mangas</p></div>' +
+      '<form class="glass" id="flogin" autocomplete="on">' +
+      (primer ? '<p class="first">Primer ingreso: tu usuario queda como administrador. Elegí tu contraseña.</p>' : "") +
+      '<label class="fld"><span>Legajo</span><input name="legajo" inputmode="numeric" autocomplete="username" required placeholder="Ej. 26743"></label>' +
+      (primer ? '<label class="fld"><span>Nombre y apellido</span><input name="nombre" autocomplete="name" required></label>' : "") +
+      '<label class="fld"><span>Contraseña</span><div class="pwd"><input name="contrasena" type="password" autocomplete="current-password" required><button type="button" id="ver">Ver</button></div></label>' +
+      '<button class="btn-main" type="submit">Ingresar</button><p class="login__err" id="lerr"></p></form>' +
+      '<p class="login__foot">Aeropuerto Internacional Tte. Luis Candelaria · San Carlos de Bariloche</p></div></section>';
+    $("#ver").onclick = function () { var i = $('#flogin [name="contrasena"]'); i.type = i.type === "password" ? "text" : "password"; this.textContent = i.type === "password" ? "Ver" : "Ocultar"; };
+    $("#flogin").onsubmit = function (e) {
+      e.preventDefault();
+      var f = e.target, btn = f.querySelector("button[type=submit]");
+      var s = { sid: uuid(), secreto: rnd(32) };
+      btn.disabled = true; btn.textContent = "Ingresando…"; $("#lerr").textContent = "";
+      api("iniciar_sesion", { sid: s.sid, secreto: s.secreto, legajo: f.legajo.value.trim(), contrasena: f.contrasena.value, nombre: f.nombre ? f.nombre.value.trim() : "" })
+        .then(function (d) { guardarSes(s); return api("load", {}); })
+        .then(function (d) { S.data = d; S.tab = "operar"; S.pasarela = null; render(); })
+        .catch(function (err) { btn.disabled = false; btn.textContent = "Ingresar"; $("#lerr").textContent = err.message; });
+    };
+  }
+
+  /* ---------- inicio ---------- */
+  function vistaInicio() {
+    var h = '<button class="scan-cta" data-act="scan"><div class="scan-cta__ic">' + IC.scan + '</div><div><b>Escanear QR de pasarela</b><small>Para empezar a operar, escaneá el código de la manga</small></div></button>';
+    h += '<h2 class="h2">Pasarelas</h2><div class="grid3">';
+    S.data.pasarelas.forEach(function (p) {
+      var o = opAbierta(p), fs = fsDe(p), st;
+      if (fs) st = '<span class="pill pill--bad">Fuera de servicio</span>';
+      else if (o) { var n = nextPaso(o); st = '<span class="pill pill--busy">' + (o.abre_puertas ? "Acoplada" : "En acople") + "</span>"; }
+      else st = '<span class="pill pill--ok">Libre</span>';
+      h += '<button class="pcard' + (o ? " pcard--busy" : "") + '" data-ver="' + p + '"><span class="pcard__n">Pasarela</span><span class="pcard__num">' + p + "</span>" + st +
+        '<span class="pcard__f">' + (o ? esc(o.cia + " " + o.vuelo) + (o.block_on ? " · " + hhmm(o.block_on) : "") : fs ? esc(fs.texto).slice(0, 40) : "Sin avión") + "</span></button>";
+    });
+    h += "</div>";
+    // hoy
+    var hoyOps = ops().filter(function (o) { return o.fecha === hoy(); });
+    var acop = avg(hoyOps.map(function (o) { return mins(o.block_on, o.abre_puertas); }));
+    var desa = avg(hoyOps.map(function (o) { return mins(o.inicio_desacople, o.push_back); }));
+    h += '<h2 class="h2">Hoy</h2><div class="summary">' +
+      kpi("Operaciones", hoyOps.length, hoyOps.filter(function (o) { return o.estado === "abierta"; }).length + " en curso") +
+      kpi("Acople promedio", fmtMin(acop), "block on → puertas", acop != null && acop > 5 ? "warn" : "") +
+      kpi("Desacople promedio", fmtMin(desa), "desacople → push back") +
+      kpi("Mis operaciones", hoyOps.filter(function (o) { return o.leg_acople === S.data.yo.legajo || o.leg_desacople === S.data.yo.legajo; }).length, "acoples y desacoples") + "</div>";
+    // próximos arribos
+    var prox = proximosArribos(5);
+    if (prox.length) {
+      h += '<h2 class="h2">Próximos arribos</h2><div class="list">' + prox.map(function (v) {
+        return '<div class="row">' + ciaBadge(v.cia) + '<div class="row__main"><div class="row__t">' + esc(v.cia + " " + v.vuelo) + ' <span class="muted">desde ' + esc(v.otro) + '</span></div><div class="row__s">' + esc(ciaName(v.cia)) + (v.avion ? " · " + esc(v.avion) : "") + '</div></div><div class="row__r"><b class="tnum" style="font-size:18px;color:var(--ink)">' + esc(v.estimado || v.hora) + "</b><br>" + esc(v.estado || "Programado") + "</div></div>";
+      }).join("") + "</div>";
+    }
+    var novs = ((S.data.novedades) || []).filter(function (n) { return n.estado === "abierta"; });
+    if (novs.length) h += '<h2 class="h2">Novedades abiertas</h2><div class="list">' + novs.slice(0, 3).map(novRow).join("") + "</div>";
+    return h;
+  }
+  function kpi(t, v, s, cls) { return '<div class="kpi' + (cls ? " kpi--" + cls : "") + '"><small>' + esc(t) + '</small><b class="tnum">' + esc(v) + "</b><span>" + esc(s || "") + "</span></div>"; }
+  function proximosArribos(n) {
+    var vs = (S.data.vuelos || []).filter(function (v) { return v.mov === "A"; });
+    var ahora = hhmm(S.data.ahora || fmtL(new Date()));
+    var usados = {}; ops().filter(function (o) { return o.fecha === hoy(); }).forEach(function (o) { usados[o.cia + o.vuelo] = 1; });
+    return vs.filter(function (v) { return (v.estimado || v.hora) >= addMin(ahora, -30) && !usados[v.cia + v.vuelo]; }).slice(0, n);
+  }
+  function addMin(h, m) { var p = h.split(":"); var t = (+p[0]) * 60 + (+p[1]) + m; t = Math.max(0, t); return ("0" + Math.floor(t / 60)).slice(-2) + ":" + ("0" + (t % 60)).slice(-2); }
+
+  /* ---------- pasarela ---------- */
+  function vistaPasarela() {
+    var p = S.pasarela, o = opAbierta(p), fs = fsDe(p);
+    var h = '<div class="actions no-print" style="margin:0 0 12px"><button class="btn btn--sm" data-act="home" style="flex:none">' + IC.back + ' Volver</button><span style="flex:1"></span>' +
+      (!S.operar ? '<button class="btn btn--sm btn--cel" data-act="scan" style="flex:none">' + IC.scan.replace('width="30" height="30"', 'width="18" height="18"') + " Escanear para operar</button>" : '<span class="pill pill--ok" style="align-self:center">QR verificado</span>') + "</div>";
+    if (fs) h += '<div class="card nov nov--fs" style="margin-bottom:12px"><b>Fuera de servicio</b><div class="small">' + esc(fs.tipo + ": " + fs.texto) + " · " + esc(fs.iniciales) + " " + esc(hhmm(fs.ts)) + "</div></div>";
+    if (!o) {
+      var ult = ops().filter(function (x) { return x.pasarela === p; })[0];
+      h += '<div class="ophead"><div class="ophead__p">Pasarela ' + esc(p) + '</div><div class="ophead__v"><b>Libre</b></div><div class="ophead__route"><div>Última operación<b>' + (ult ? esc(ult.cia + " " + ult.vuelo) + " · " + fmtFecha(ult.fecha) + " " + hhmm(ult.push_back || ult.block_on) : "—") + "</b></div></div></div>";
+      if (S.operar) h += '<button class="btn btn--cel btn--block mt2" style="height:56px;font-size:17px" data-act="nueva">Nuevo arribo en pasarela ' + esc(p) + "</button>";
+      else h += '<div class="card mt"><p class="small" style="margin:0">Escaneá el QR pegado en la pasarela ' + esc(p) + " para registrar un arribo.</p></div>";
+      h += historialPasarela(p);
+      return h;
+    }
+    var n = nextPaso(o);
+    var since = o.block_on ? '<div class="ophead__timer">En posición<b class="tnum" data-since="' + esc(o.block_on) + '">' + fmtMin(mins(o.block_on, fmtL(new Date()))) + "</b></div>" : "";
+    h += '<div class="ophead' + (since ? " ophead--t" : "") + '">' + since + '<div class="ophead__p">Pasarela ' + esc(p) + " · " + esc(ciaName(o.cia)) + '</div><div class="ophead__v">' + ciaBadge(o.cia) + "<b>" + esc(o.cia + " " + o.vuelo) + "</b></div>" +
+      '<div class="ophead__route"><div>Origen<b>' + esc(o.origen || "—") + '</b></div><div>Prog. arribo<b class="tnum">' + esc(o.sta || "—") + "</b></div>" +
+      (o.vuelo_sal ? '<div>Salida<b>' + esc(o.cia_sal + " " + o.vuelo_sal) + '</b></div><div>Prog. salida<b class="tnum">' + esc(o.std || "—") + "</b></div>" : "") +
+      (o.avion ? "<div>Avión<b>" + esc(o.avion) + (o.matricula ? " · " + esc(o.matricula) : "") + "</b></div>" : "") + "</div></div>";
+    h += '<div class="steps">';
+    PASOS.forEach(function (ps, i) {
+      if (i === 3) h += '<div class="sep">Desacople</div>';
+      if (i === 0) h += '<div class="sep">Acople</div>';
+      var done = !!o[ps.k], isNext = n && n.k === ps.k;
+      h += '<div class="step' + (done ? " step--done" : "") + (isNext ? " step--next" : "") + '" data-paso="' + ps.k + '"><div class="step__ic">' + (done ? IC.check : IC.dot) + '</div><div><div class="step__t">' + esc(ps.t) + '</div><div class="step__s">' + esc(ps.s) + "</div></div>" +
+        (done ? '<button class="step__time tnum" data-edit="' + ps.k + '">' + hhmm(o[ps.k]) + "</button>" : (S.operar || jefe() ? '<button class="step__go' + (isNext ? "" : " step__go--sec") + '" data-marcar="' + ps.k + '">' + (isNext ? "Marcar ahora" : "Marcar") + '</button>' : '<span class="muted" style="margin-left:auto">—</span>')) + "</div>";
+    });
+    h += "</div>";
+    h += '<div class="who">' + (o.ini_acople ? '<span class="chip">Acople <b>' + esc(o.ini_acople) + "</b></span>" : "") + (o.ini_desacople ? '<span class="chip">Desacople <b>' + esc(o.ini_desacople) + "</b></span>" : "") + "</div>";
+    var tA = mins(o.block_on, o.abre_puertas), dA = mins(progL(o.fecha, o.sta, o.block_on), o.block_on);
+    if (o.block_on) h += '<div class="summary">' + kpi("Tiempo de acople", fmtMin(tA), "block on → puertas", tA != null && tA > 5 ? "warn" : tA != null ? "ok" : "") + kpi("Demora de arribo", dA == null ? "—" : fmtMin(dA), "vs. programado", dA != null && dA > 15 ? "bad" : dA != null ? "ok" : "") + "</div>";
+    h += '<label class="lbl">Observaciones</label><textarea class="inp" id="obs" placeholder="Ej. calzas tarde, falla de nivelación, PRM…">' + esc(o.obs) + '</textarea>' +
+      '<div class="actions"><button class="btn" data-act="obs">Guardar observación</button><button class="btn" data-editop="' + esc(o.id) + '">Editar datos</button></div>';
+    return h;
+  }
+  function historialPasarela(p) {
+    var l = ops().filter(function (o) { return o.pasarela === p; }).slice(0, 8);
+    if (!l.length) return "";
+    return '<h2 class="h2">Últimas operaciones</h2><div class="list">' + l.map(opRow).join("") + "</div>";
+  }
+  function opRow(o) {
+    var t = mins(o.block_on, o.abre_puertas);
+    return '<button class="row" data-editop="' + esc(o.id) + '">' + ciaBadge(o.cia) + '<div class="row__main"><div class="row__t">' + esc(o.cia + " " + o.vuelo) + ' <span class="badge badge--cel">P' + esc(o.pasarela) + '</span></div><div class="row__s">' + fmtFecha(o.fecha) + " · " + (hhmm(o.block_on) || "—") + " → " + (hhmm(o.push_back) || "—") + " · " + esc((o.ini_acople || "—") + "/" + (o.ini_desacople || "—")) + '</div></div><div class="row__r">Acople<br><b class="' + (t != null && t > 5 ? "warn" : "") + '">' + fmtMin(t) + "</b></div></button>";
+  }
+
+  /* ---------- nueva operación ---------- */
+  function nuevaOperacion() {
+    var p = S.pasarela;
+    var arr = (S.data.vuelos || []).filter(function (v) { return v.mov === "A"; });
+    var usados = {}; ops().filter(function (o) { return o.fecha === hoy(); }).forEach(function (o) { usados[o.cia + o.vuelo] = 1; });
+    var ahora = hhmm(S.data.ahora || fmtL(new Date()));
+    arr = arr.slice().sort(function (a, b) { return Math.abs(diffH(a.estimado || a.hora, ahora)) - Math.abs(diffH(b.estimado || b.hora, ahora)); });
+    var html = '<div class="search"><input class="inp" id="qv" placeholder="Buscar vuelo, aerolínea u origen" autocomplete="off">' + IC.search + '</div><div class="list mt" id="lv"></div>' +
+      '<button class="btn btn--block mt" id="manual">Vuelo no listado (cargar a mano)</button>';
+    var m = modal("Arribo · Pasarela " + p, html);
+    function pintar() {
+      var q = $("#qv", m).value.trim().toUpperCase();
+      var l = arr.filter(function (v) { return !q || (v.cia + v.vuelo + " " + v.cia + " " + v.vuelo + " " + v.otro + " " + ciaName(v.cia).toUpperCase()).indexOf(q) >= 0; }).slice(0, 30);
+      $("#lv", m).innerHTML = l.length ? l.map(function (v, i) {
+        return '<button class="row" data-i="' + arr.indexOf(v) + '">' + ciaBadge(v.cia) + '<div class="row__main"><div class="row__t">' + esc(v.cia + " " + v.vuelo) + (usados[v.cia + v.vuelo] ? ' <span class="badge">ya registrado</span>' : "") + '</div><div class="row__s">' + esc(ciaName(v.cia)) + " · desde " + esc(v.otro) + (v.avion ? " · " + esc(v.avion) : "") + '</div></div><div class="row__r"><b class="tnum" style="font-size:17px;color:var(--ink)">' + esc(v.hora) + "</b>" + (v.estimado && v.estimado !== v.hora ? '<br><span class="warn">Est. ' + esc(v.estimado) + "</span>" : "") + "</div></button>";
+      }).join("") : '<div class="empty">No hay arribos con ese filtro.</div>';
+    }
+    pintar();
+    $("#qv", m).oninput = pintar;
+    $("#lv", m).onclick = function (e) { var b = e.target.closest("[data-i]"); if (!b) return; var v = arr[+b.dataset.i]; cerrarModal(m); elegirSalida({ cia: v.cia, vuelo: v.vuelo, origen: v.otro, sta: v.hora, avion: v.avion, matricula: v.matricula || "" }); };
+    $("#manual", m).onclick = function () { cerrarModal(m); formManual(); };
+  }
+  function diffH(a, b) { if (!a || !b) return 9999; var x = a.split(":"), y = b.split(":"); return (+x[0] * 60 + +x[1]) - (+y[0] * 60 + +y[1]); }
+  function formManual(pre) {
+    pre = pre || {};
+    var opts = Object.keys(CIAS).map(function (c) { return '<option value="' + c + '"' + (pre.cia === c ? " selected" : "") + ">" + c + " · " + CIAS[c] + "</option>"; }).join("");
+    var m = modal("Cargar vuelo", '<form id="fm"><label class="lbl">Aerolínea</label><select class="inp" name="cia">' + opts + '</select>' +
+      '<label class="lbl">N° de vuelo</label><input class="inp" name="vuelo" inputmode="numeric" required value="' + esc(pre.vuelo || "") + '">' +
+      '<div class="actions" style="margin-top:0"><div><label class="lbl">Origen</label><input class="inp" name="origen" maxlength="3" placeholder="AEP" value="' + esc(pre.origen || "") + '"></div><div><label class="lbl">Hora prog.</label><input class="inp" name="sta" type="time" value="' + esc(pre.sta || "") + '"></div></div>' +
+      '<div class="actions" style="margin-top:0"><div><label class="lbl">Avión</label><input class="inp" name="avion" placeholder="73M" value="' + esc(pre.avion || "") + '"></div><div><label class="lbl">Matrícula</label><input class="inp" name="matricula" placeholder="LV-XXX" value="' + esc(pre.matricula || "") + '"></div></div>' +
+      '<button class="btn btn--pri btn--block mt2" type="submit">Seguir</button></form>');
+    $("#fm", m).onsubmit = function (e) { e.preventDefault(); var f = e.target; cerrarModal(m); elegirSalida({ cia: f.cia.value, vuelo: f.vuelo.value.trim(), origen: f.origen.value.trim(), sta: f.sta.value, avion: f.avion.value.trim(), matricula: f.matricula.value.trim() }); };
+  }
+  function elegirSalida(arr) {
+    var deps = (S.data.vuelos || []).filter(function (v) { return v.mov === "D" && v.cia === arr.cia && (!arr.sta || (diffH(v.hora, arr.sta) > 0 && diffH(v.hora, arr.sta) <= 300)); }).slice(0, 6);
+    var html = '<div class="card" style="display:flex;gap:12px;align-items:center">' + ciaBadge(arr.cia) + '<div><b>' + esc(arr.cia + " " + arr.vuelo) + '</b><div class="small">desde ' + esc(arr.origen || "—") + " · " + esc(arr.sta || "—") + "</div></div></div>" +
+      '<label class="lbl">¿Con qué vuelo sale?</label><div class="list" id="ld">' + deps.map(function (v, i) {
+        return '<button class="row" data-i="' + i + '">' + ciaBadge(v.cia) + '<div class="row__main"><div class="row__t">' + esc(v.cia + " " + v.vuelo) + '</div><div class="row__s">a ' + esc(v.otro) + '</div></div><div class="row__r"><b class="tnum" style="font-size:17px;color:var(--ink)">' + esc(v.hora) + "</b></div></button>";
+      }).join("") + "</div>" +
+      '<div class="actions"><div><label class="lbl">Otro vuelo de salida</label><input class="inp" id="vs" placeholder="N°" inputmode="numeric"></div><div><label class="lbl">Hora prog.</label><input class="inp" id="hs" type="time"></div></div>' +
+      '<label class="lbl">Matrícula (opcional)</label><input class="inp" id="mt" placeholder="LV-XXX" value="' + esc(arr.matricula || "") + '">' +
+      '<button class="btn btn--cel btn--block mt2" id="ok" style="height:54px">Abrir operación</button><button class="btn btn--block mt" id="sin">Sin vuelo de salida</button>';
+    var m = modal("Salida", html), sel = null;
+    $("#ld", m).onclick = function (e) { var b = e.target.closest("[data-i]"); if (!b) return; sel = deps[+b.dataset.i]; Array.prototype.forEach.call(m.querySelectorAll("#ld .row"), function (r) { r.style.outline = ""; }); b.style.outline = "2px solid var(--celeste)"; };
+    function abrir(conSalida) {
+      var inp = Object.assign({ id: uuid(), pasarela: S.pasarela }, arr, { matricula: $("#mt", m).value.trim() });
+      if (conSalida) {
+        if (sel) Object.assign(inp, { cia_sal: sel.cia, vuelo_sal: sel.vuelo, destino: sel.otro, std: sel.hora });
+        else if ($("#vs", m).value.trim()) Object.assign(inp, { cia_sal: arr.cia, vuelo_sal: $("#vs", m).value.trim(), std: $("#hs", m).value });
+      }
+      cerrarModal(m);
+      run("abrir_operacion", inp, "Operación abierta en pasarela " + S.pasarela);
+    }
+    $("#ok", m).onclick = function () { abrir(true); };
+    $("#sin", m).onclick = function () { abrir(false); };
+  }
+
+  /* ---------- editar ---------- */
+  function editarHora(o, k) {
+    var ps = PASOS.filter(function (x) { return x.k === k; })[0];
+    var m = modal(ps.t, '<label class="lbl">Hora</label><input class="inp tnum" id="h" type="time" value="' + hhmm(o[k]) + '" style="font-size:28px;height:64px">' +
+      '<div class="actions"><button class="btn btn--bad" id="del">Borrar</button><button class="btn btn--pri" id="ok">Guardar</button></div>');
+    $("#ok", m).onclick = function () {
+      var v = $("#h", m).value; if (!v) return;
+      var base = o[k] ? o[k].slice(0, 10) : o.fecha;
+      var ref = o.block_on || (o.fecha + " " + (o.sta || "12:00"));
+      var full = progL(base, v, k === "block_on" ? null : ref) || (base + " " + v);
+      cerrarModal(m); run("marcar", { id: o.id, paso: k, hora: full }, "Hora corregida");
+    };
+    $("#del", m).onclick = function () { cerrarModal(m); run("marcar", { id: o.id, paso: k, borrar: true }, "Hora borrada"); };
+  }
+  function editarOperacion(id) {
+    var o = ops().filter(function (x) { return x.id === id; })[0]; if (!o) return;
+    var f = function (n, l, v, t) { return '<div><label class="lbl">' + l + '</label><input class="inp" name="' + n + '" value="' + esc(v || "") + '"' + (t ? ' type="' + t + '"' : "") + "></div>"; };
+    var times = PASOS.map(function (ps) { return f(ps.k, ps.t, hhmm(o[ps.k]), "time"); }).join("");
+    var html = '<form id="fe"><div class="actions" style="margin-top:0">' + f("cia", "Aerolínea", o.cia) + f("vuelo", "Vuelo", o.vuelo) + "</div>" +
+      '<div class="actions" style="margin-top:0">' + f("origen", "Origen", o.origen) + f("sta", "Prog. arribo", o.sta, "time") + "</div>" +
+      '<div class="actions" style="margin-top:0">' + f("vuelo_sal", "Vuelo salida", o.vuelo_sal) + f("std", "Prog. salida", o.std, "time") + "</div>" +
+      '<div class="actions" style="margin-top:0">' + f("avion", "Avión", o.avion) + f("matricula", "Matrícula", o.matricula) + "</div>" +
+      '<div class="sep">Horarios · ' + fmtFecha(o.fecha) + "</div>" + times +
+      (jefe() ? '<div class="actions" style="margin-top:0">' + f("ini_acople", "Iniciales acople", o.ini_acople) + f("ini_desacople", "Iniciales desacople", o.ini_desacople) + "</div>" : "") +
+      '<label class="lbl">Observaciones</label><textarea class="inp" name="obs">' + esc(o.obs) + "</textarea>" +
+      '<button class="btn btn--pri btn--block mt2" type="submit">Guardar cambios</button>' +
+      (o.estado === "abierta" ? '<button class="btn btn--block mt" type="button" id="cerrar">Cerrar operación sin push back</button>' : "") +
+      (jefe() ? '<button class="btn btn--bad btn--block mt" type="button" id="borrar">Borrar operación</button>' : "") + "</form>";
+    var m = modal(o.cia + " " + o.vuelo + " · P" + o.pasarela, html);
+    function campos() {
+      var fm = $("#fe", m), c = {};
+      ["cia", "vuelo", "origen", "sta", "vuelo_sal", "std", "avion", "matricula", "obs"].forEach(function (k) { c[k] = fm[k].value; });
+      c.cia_sal = o.cia_sal || (c.vuelo_sal ? c.cia : "");
+      if (jefe()) { c.ini_acople = fm.ini_acople.value; c.ini_desacople = fm.ini_desacople.value; }
+      var prev = null;
+      PASOS.forEach(function (ps) {
+        var v = fm[ps.k].value;
+        if (!v) { c[ps.k] = ""; return; }
+        var base = o[ps.k] ? o[ps.k].slice(0, 10) : o.fecha;
+        var full = base + " " + v;
+        if (prev && parseL(full) < parseL(prev)) full = progL(base, v, prev) || full;
+        if (prev && parseL(full) < parseL(prev)) { var d = parseL(full); d.setDate(d.getDate() + 1); full = fmtL(d); }
+        c[ps.k] = full; prev = full;
+      });
+      return c;
+    }
+    $("#fe", m).onsubmit = function (e) { e.preventDefault(); var c = campos(); cerrarModal(m); run("editar_operacion", { id: o.id, campos: c }, "Cambios guardados"); };
+    var bc = $("#cerrar", m); if (bc) bc.onclick = function () { var c = campos(); c.cerrar = true; cerrarModal(m); run("editar_operacion", { id: o.id, campos: c }, "Operación cerrada"); };
+    var bb = $("#borrar", m); if (bb) bb.onclick = function () { if (!confirm("¿Borrar esta operación?")) return; cerrarModal(m); run("borrar_operacion", { id: o.id }, "Operación borrada"); };
+  }
+
+  /* ---------- planilla ---------- */
+  function vistaPlanilla() {
+    var P = S.planilla; if (!P.desde) { P.desde = addDays(hoy(), -6); P.hasta = hoy(); }
+    var l = ops().filter(function (o) { return (!P.p || o.pasarela === P.p) && o.fecha >= P.desde && o.fecha <= P.hasta; })
+      .slice().sort(function (a, b) { return (a.fecha + (a.block_on || a.creado)) < (b.fecha + (b.block_on || b.creado)) ? -1 : 1; });
+    var h = '<div class="filters no-print"><div class="seg">' + ["", "5", "7", "8"].map(function (p) { return '<button data-pp="' + p + '" aria-pressed="' + (P.p === p) + '">' + (p ? "Pasarela " + p : "Todas") + "</button>"; }).join("") + "</div>" +
+      '<div class="actions" style="margin:0"><input class="inp" type="date" id="pd" value="' + P.desde + '"><input class="inp" type="date" id="ph" value="' + P.hasta + '"></div></div>';
+    h += '<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div>' + LOGO_H.replace('class="logo-h"', 'class="logo-h" style="color:#596273"') + '<div class="small" style="margin-top:6px">Operación BRC · ' + (P.p ? "Pasarela N° " + P.p : "Todas las pasarelas") + " · " + fmtFecha(P.desde) + " al " + fmtFecha(P.hasta) + '</div></div><div class="no-print" style="display:flex;gap:8px"><button class="btn btn--sm" data-act="csv">CSV</button><button class="btn btn--sm" data-act="print">Imprimir</button></div></div>';
+    if (!l.length) return h + '<div class="card empty">' + IC.bridge + "<p>No hay operaciones en este período.</p></div>";
+    h += '<div class="sheet"><table><thead><tr><th>Fecha</th>' + (P.p ? "" : "<th>Pas.</th>") + '<th>N° vuelo</th><th>Block on tren ppal</th><th>Inicio auto-nivelación</th><th>Abre puertas</th><th class="div">Inicio desacople</th><th>Inicio push back</th><th>Observaciones</th></tr></thead><tbody>';
+    var last = "";
+    l.forEach(function (o) {
+      h += '<tr data-editop="' + esc(o.id) + '"' + (o.estado === "abierta" ? ' class="open"' : "") + '><td class="fecha">' + (o.fecha !== last ? fmtFecha(o.fecha) : "") + "</td>" + (P.p ? "" : "<td>" + esc(o.pasarela) + "</td>") + "<td><b>" + esc(o.cia === "AR" ? o.vuelo : o.cia + o.vuelo) + "</b></td>" +
+        '<td class="tnum">' + hhmm(o.block_on) + '</td><td class="tnum">' + hhmm(o.autonivel) + '</td><td class="tnum">' + hhmm(o.abre_puertas) + '</td><td class="tnum div">' + hhmm(o.inicio_desacople) + '</td><td class="tnum">' + hhmm(o.push_back) + "</td><td><b>" + esc((o.ini_acople || "") + (o.ini_desacople || o.ini_acople ? " / " : "") + (o.ini_desacople || "")) + "</b> " + esc(o.obs) + "</td></tr>";
+      last = o.fecha;
+    });
+    return h + "</tbody></table></div>";
+  }
+  function csv() {
+    var P = S.planilla;
+    var l = ops().filter(function (o) { return (!P.p || o.pasarela === P.p) && o.fecha >= P.desde && o.fecha <= P.hasta; });
+    var cols = ["fecha", "pasarela", "cia", "vuelo", "origen", "sta", "avion", "matricula", "cia_sal", "vuelo_sal", "destino", "std", "block_on", "autonivel", "abre_puertas", "inicio_desacople", "push_back", "ini_acople", "ini_desacople", "obs"];
+    var rows = [cols.join(";")].concat(l.map(function (o) { return cols.map(function (c) { var v = PASOS.some(function (p) { return p.k === c; }) ? hhmm(o[c]) : o[c]; return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(";"); }));
+    var blob = new Blob(["\ufeff" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pasarelas_" + P.desde + "_" + P.hasta + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- estadísticas ---------- */
+  function vistaStats() {
+    var F = S.stats;
+    var desde = F.per === "0" ? hoy() : F.per === "all" ? "0000" : addDays(hoy(), -(+F.per - 1));
+    var l = ops().filter(function (o) { return o.fecha >= desde && (!F.p || o.pasarela === F.p) && (!F.cia || o.cia === F.cia); });
+    var cias = {}; ops().forEach(function (o) { cias[o.cia] = 1; });
+    var h = '<div class="filters"><div class="seg">' + [["0", "Hoy"], ["7", "7 días"], ["30", "30 días"], ["90", "90 días"], ["all", "Todo"]].map(function (x) { return '<button data-per="' + x[0] + '" aria-pressed="' + (F.per === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="seg">' + ["", "5", "7", "8"].map(function (p) { return '<button data-sp="' + p + '" aria-pressed="' + (F.p === p) + '">' + (p ? "P" + p : "Todas") + "</button>"; }).join("") + "</div>" +
+      '<select class="inp" id="scia"><option value="">Todas las aerolíneas</option>' + Object.keys(cias).sort().map(function (c) { return '<option value="' + c + '"' + (F.cia === c ? " selected" : "") + ">" + c + " · " + esc(ciaName(c)) + "</option>"; }).join("") + "</select></div>";
+    if (!l.length) return h + '<div class="card empty">' + IC.stats.replace("<svg ", '<svg width="40" height="40" ') + "<p>Todavía no hay operaciones para calcular.</p></div>";
+    var M = l.map(metricas);
+    var acop = avg(M.map(function (m) { return m.acople; })), resp = avg(M.map(function (m) { return m.respuesta; })), niv = avg(M.map(function (m) { return m.nivel; }));
+    var desa = avg(M.map(function (m) { return m.desacople; })), estad = avg(M.map(function (m) { return m.estadia; }));
+    var dArr = M.map(function (m) { return m.demoraArr; }).filter(function (x) { return x != null; });
+    var dDep = M.map(function (m) { return m.demoraDep; }).filter(function (x) { return x != null; });
+    var puntA = dArr.length ? Math.round(100 * dArr.filter(function (x) { return x <= 15; }).length / dArr.length) : null;
+    var puntD = dDep.length ? Math.round(100 * dDep.filter(function (x) { return x <= 15; }).length / dDep.length) : null;
+    var lentos = M.filter(function (m) { return m.acople != null && m.acople > 5; }).length;
+    h += '<div class="summary">' + kpi("Operaciones", l.length, "en el período") +
+      kpi("Acople promedio", fmtMin(acop), "block on → abre puertas", acop != null && acop > 5 ? "warn" : "ok") +
+      kpi("Respuesta", fmtMin(resp), "block on → auto-nivelación") +
+      kpi("Nivelación", fmtMin(niv), "auto-nivelación → puertas") +
+      kpi("Desacople", fmtMin(desa), "inicio desacople → push back") +
+      kpi("Avión en manga", fmtMin(estad), "abre puertas → desacople") +
+      kpi("Puntualidad arribo", puntA == null ? "—" : puntA + "%", "block on ≤ 15 min del prog.", puntA != null && puntA < 80 ? "warn" : "ok") +
+      kpi("Puntualidad salida", puntD == null ? "—" : puntD + "%", "push back ≤ 15 min del prog.", puntD != null && puntD < 80 ? "warn" : "ok") + "</div>";
+    if (lentos) h += '<div class="card mt nov"><b>' + lentos + " acople" + (lentos > 1 ? "s" : "") + " de más de 5 minutos</b><div class=\"small\">Revisá las observaciones en la planilla.</div></div>";
+    // por pasarela
+    h += '<h2 class="h2">Por pasarela</h2><div class="card bars">' + barras(group(l, function (o) { return "P" + o.pasarela; }), function (g) { return g.length; }, "", function (v) { return v + " ops"; }) + "</div>";
+    h += '<h2 class="h2">Acople promedio por pasarela</h2><div class="card bars">' + barras(group(l, function (o) { return "P" + o.pasarela; }), function (g) { return avg(g.map(function (o) { return metricas(o).acople; })); }, "alt", fmtMin) + "</div>";
+    h += '<h2 class="h2">Demora de arribo por aerolínea</h2><div class="card bars">' + barras(group(l, function (o) { return o.cia; }), function (g) { return avg(g.map(function (o) { return metricas(o).demoraArr; })); }, "warn", fmtMin) + "</div>";
+    // por hora
+    var hrs = []; for (var i = 0; i < 24; i++) hrs.push(0);
+    l.forEach(function (o) { var d = parseL(o.block_on); if (d) hrs[d.getHours()]++; });
+    var mx = Math.max.apply(null, hrs) || 1;
+    h += '<h2 class="h2">Arribos por hora</h2><div class="card"><div class="hours">' + hrs.map(function (v, i) { return '<div title="' + i + " h: " + v + '" style="height:' + Math.max(2, Math.round(100 * v / mx)) + '%"></div>'; }).join("") + '</div><div class="hours-l">' + hrs.map(function (v, i) { return "<span>" + (i % 3 === 0 ? i : "") + "</span>"; }).join("") + "</div></div>";
+    // operadores
+    var opsPor = {};
+    l.forEach(function (o) {
+      var m = metricas(o);
+      if (o.ini_acople) { var a = opsPor[o.ini_acople] = opsPor[o.ini_acople] || { a: 0, d: 0, t: [] }; a.a++; if (m.acople != null) a.t.push(m.acople); }
+      if (o.ini_desacople) { var b = opsPor[o.ini_desacople] = opsPor[o.ini_desacople] || { a: 0, d: 0, t: [] }; b.d++; }
+    });
+    var nombres = {}; (S.data.usuarios || []).forEach(function (u) { nombres[u.iniciales] = u.nombre; });
+    var keys = Object.keys(opsPor).sort(function (a, b) { return (opsPor[b].a + opsPor[b].d) - (opsPor[a].a + opsPor[a].d); });
+    if (keys.length) h += '<h2 class="h2">Personal</h2><div class="list">' + keys.map(function (k) {
+      var x = opsPor[k], t = avg(x.t);
+      return '<div class="row"><div class="avatar" style="background:#e6f4fb;color:#1787b8;border-color:#bfe3f3">' + esc(k) + '</div><div class="row__main"><div class="row__t">' + esc(nombres[k] || k) + '</div><div class="row__s">' + x.a + " acoples · " + x.d + ' desacoples</div></div><div class="row__r">Acople prom.<br><b class="' + (t != null && t > 5 ? "warn" : "") + '">' + fmtMin(t) + "</b></div></div>";
+    }).join("") + "</div>";
+    return h;
+  }
+  function metricas(o) {
+    return {
+      respuesta: mins(o.block_on, o.autonivel), nivel: mins(o.autonivel, o.abre_puertas), acople: mins(o.block_on, o.abre_puertas),
+      estadia: mins(o.abre_puertas, o.inicio_desacople), desacople: mins(o.inicio_desacople, o.push_back),
+      demoraArr: o.block_on ? mins(progL(o.fecha, o.sta, o.block_on), o.block_on) : null,
+      demoraDep: o.push_back ? mins(progL(o.fecha, o.std, o.push_back), o.push_back) : null
+    };
+  }
+  function group(l, fn) { var g = {}; l.forEach(function (o) { var k = fn(o); (g[k] = g[k] || []).push(o); }); return g; }
+  function barras(g, val, cls, fmt) {
+    var items = Object.keys(g).map(function (k) { return [k, val(g[k])]; }).filter(function (x) { return x[1] != null; }).sort(function (a, b) { return b[1] - a[1]; });
+    if (!items.length) return '<span class="small">Sin datos suficientes.</span>';
+    var mx = Math.max.apply(null, items.map(function (x) { return Math.abs(x[1]); })) || 1;
+    return items.map(function (x) { return '<div class="bar"><span>' + esc(x[0]) + '</span><div class="bar__track"><div class="bar__fill' + (cls ? " bar__fill--" + cls : "") + '" style="width:' + Math.max(3, Math.round(100 * Math.abs(x[1]) / mx)) + '%"></div></div><b>' + esc(fmt(Math.round(x[1] * 10) / 10)) + "</b></div>"; }).join("");
+  }
+
+  /* ---------- vuelos ---------- */
+  function vistaVuelos() {
+    var vs = (S.data.vuelos || []).filter(function (v) { return v.mov === S.vuelosMov; });
+    var enP = {}; ops().filter(function (o) { return o.fecha === hoy(); }).forEach(function (o) { enP[o.cia + o.vuelo] = o; if (o.vuelo_sal) enP[(o.cia_sal || o.cia) + o.vuelo_sal] = o; });
+    var h = '<div class="filters"><div class="seg"><button data-mov="A" aria-pressed="' + (S.vuelosMov === "A") + '">Arribos</button><button data-mov="D" aria-pressed="' + (S.vuelosMov === "D") + '">Salidas</button></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span class="small">Hoy · fuente Aeropuertos Argentina</span><button class="btn btn--sm" data-act="refvuelos">Actualizar</button></div></div>';
+    if (!vs.length) return h + '<div class="card empty">' + IC.plane.replace("<svg ", '<svg width="36" height="36" ') + "<p>No hay vuelos para mostrar.</p></div>";
+    return h + '<div class="list">' + vs.map(function (v) {
+      var o = enP[v.cia + v.vuelo];
+      return '<div class="row">' + ciaBadge(v.cia) + '<div class="row__main"><div class="row__t">' + esc(v.cia + " " + v.vuelo) + (o ? ' <span class="badge badge--cel">P' + esc(o.pasarela) + "</span>" : "") + '</div><div class="row__s">' + (S.vuelosMov === "A" ? "desde " : "a ") + esc(v.otro) + " · " + esc(ciaName(v.cia)) + (v.avion ? " · " + esc(v.avion) : "") + '</div></div><div class="row__r"><b class="tnum" style="font-size:18px;color:var(--ink)">' + esc(v.hora) + "</b>" + (v.estimado && v.estimado !== v.hora ? '<br><span class="warn">Est. ' + esc(v.estimado) + "</span>" : v.estado ? "<br>" + esc(v.estado) : "") + "</div></div>";
+    }).join("") + "</div>";
+  }
+
+  /* ---------- más ---------- */
+  function vistaMas() {
+    var y = S.data.yo;
+    var h = '<div class="card" style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:52px;height:52px;font-size:18px;background:#e6f4fb;border-color:#bfe3f3;color:#1787b8">' + esc(y.iniciales) + '</div><div><b style="font-size:18px">' + esc(y.nombre) + '</b><div class="small">Legajo ' + esc(y.legajo) + " · " + esc(ROL_TXT[y.rol] || y.rol) + "</div></div></div>";
+    h += '<h2 class="h2">Novedades de pasarelas</h2><button class="btn btn--pri btn--block" data-act="novedad">Reportar novedad o falla</button>';
+    var nv = S.data.novedades || [];
+    h += nv.length ? '<div class="list mt">' + nv.slice(0, 20).map(novRow).join("") + "</div>" : '<p class="small">Sin novedades.</p>';
+    if (jefe()) h += '<h2 class="h2">Códigos QR</h2><button class="btn btn--block" data-act="qrs">Imprimir QR de pasarelas 5, 7 y 8</button>';
+    if (admin()) {
+      h += '<h2 class="h2">Usuarios</h2><button class="btn btn--block" data-act="nuevousr">Agregar usuario</button><div class="list mt">' + (S.data.usuarios || []).map(function (u) {
+        return '<button class="row" data-usr="' + esc(u.legajo) + '"><div class="avatar" style="background:#eef2f7;color:var(--ink-2);border-color:var(--line)">' + esc(u.iniciales) + '</div><div class="row__main"><div class="row__t">' + esc(u.nombre) + '</div><div class="row__s">Legajo ' + esc(u.legajo) + " · " + esc(ROL_TXT[u.rol] || u.rol) + "</div></div>" + (u.activo === false ? '<span class="pill pill--bad">Inactivo</span>' : "") + "</button>";
+      }).join("") + "</div>";
+    }
+    h += '<h2 class="h2">Cuenta</h2><div class="list"><button class="btn btn--block" data-act="clave">Cambiar contraseña</button><button class="btn btn--block btn--bad" data-act="salir">Cerrar sesión</button></div>';
+    h += '<p class="small" style="text-align:center;margin-top:24px">Pasarelas BRC · Aeropuerto de Bariloche<br>Datos guardados en la planilla de Google</p>';
+    return h;
+  }
+  function novRow(n) {
+    return '<div class="row nov' + (n.fuera_servicio === "1" && n.estado === "abierta" ? " nov--fs" : "") + (n.estado !== "abierta" ? " nov--ok" : "") + '"><div class="row__main"><div class="row__t">P' + esc(n.pasarela) + " · " + esc(n.tipo) + (n.fuera_servicio === "1" ? ' <span class="badge">F/S</span>' : "") + '</div><div class="row__s">' + esc(n.texto) + '</div><div class="row__s muted">' + esc(n.iniciales) + " · " + fmtFecha(String(n.ts).slice(0, 10)) + " " + hhmm(n.ts) + (n.estado !== "abierta" ? " · resuelta " + esc(n.cerrada_por) : "") + "</div></div>" +
+      (n.estado === "abierta" ? '<button class="btn btn--sm" data-resolver="' + esc(n.id) + '">Resolver</button>' : "") + "</div>";
+  }
+  function formNovedad() {
+    var m = modal("Reportar novedad", '<form id="fn"><label class="lbl">Pasarela</label><div class="seg" id="np">' + S.data.pasarelas.map(function (p, i) { return '<button type="button" data-p="' + p + '" aria-pressed="' + ((S.pasarela || S.data.pasarelas[0]) === p) + '">Pasarela ' + p + "</button>"; }).join("") + "</div>" +
+      '<label class="lbl">Tipo</label><select class="inp" name="tipo"><option>Falla</option><option>Mantenimiento</option><option>Limpieza</option><option>Seguridad</option><option>Otro</option></select>' +
+      '<label class="lbl">Qué pasó</label><textarea class="inp" name="texto" required placeholder="Ej. no nivela, toldo trabado, luz de cabina quemada"></textarea>' +
+      '<label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" name="fs" style="width:22px;height:22px"> <span>Dejar la pasarela <b>fuera de servicio</b></span></label>' +
+      '<button class="btn btn--pri btn--block mt2" type="submit">Guardar novedad</button></form>');
+    var pSel = S.pasarela || S.data.pasarelas[0];
+    $("#np", m).onclick = function (e) { var b = e.target.closest("[data-p]"); if (!b) return; pSel = b.dataset.p; Array.prototype.forEach.call(this.children, function (c) { c.setAttribute("aria-pressed", c === b); }); };
+    $("#fn", m).onsubmit = function (e) { e.preventDefault(); var f = e.target; cerrarModal(m); run("agregar_novedad", { id: uuid(), pasarela: pSel, tipo: f.tipo.value, texto: f.texto.value, fuera_servicio: f.fs.checked }, "Novedad registrada"); };
+  }
+  function formUsuario(u) {
+    var nuevo = !u; u = u || { rol: "operador", activo: true };
+    var m = modal(nuevo ? "Nuevo usuario" : u.nombre, '<form id="fu"><label class="lbl">Legajo</label><input class="inp" name="legajo" inputmode="numeric" required value="' + esc(u.legajo || "") + '"' + (nuevo ? "" : " readonly") + '>' +
+      '<label class="lbl">Nombre y apellido</label><input class="inp" name="nombre" required value="' + esc(u.nombre || "") + '">' +
+      '<label class="lbl">Iniciales (van en la planilla)</label><input class="inp" name="iniciales" maxlength="4" value="' + esc(u.iniciales || "") + '" style="text-transform:uppercase">' +
+      '<label class="lbl">Rol</label><select class="inp" name="rol">' + ["operador", "supervisor", "administrador"].map(function (r) { return '<option value="' + r + '"' + (u.rol === r ? " selected" : "") + ">" + ROL_TXT[r] + "</option>"; }).join("") + "</select>" +
+      '<label class="lbl">' + (nuevo ? "Contraseña" : "Nueva contraseña (dejar vacío para no cambiar)") + '</label><input class="inp" name="contrasena" type="text" autocomplete="off"' + (nuevo ? " required" : "") + ">" +
+      '<label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" name="activo" style="width:22px;height:22px"' + (u.activo !== false ? " checked" : "") + "> <span>Usuario activo</span></label>" +
+      '<button class="btn btn--pri btn--block mt2" type="submit">Guardar</button></form>');
+    $("#fu", m).onsubmit = function (e) { e.preventDefault(); var f = e.target; cerrarModal(m); run("guardar_usuario", { nuevo: nuevo, legajo: f.legajo.value.trim(), nombre: f.nombre.value.trim(), iniciales: f.iniciales.value.trim(), rol: f.rol.value, contrasena: f.contrasena.value, activo: f.activo.checked }, "Usuario guardado"); };
+  }
+  function formClave() {
+    var m = modal("Cambiar contraseña", '<form id="fc"><label class="lbl">Contraseña actual</label><input class="inp" name="a" type="password" required><label class="lbl">Contraseña nueva</label><input class="inp" name="n" type="password" required minlength="4"><button class="btn btn--pri btn--block mt2" type="submit">Cambiar</button></form>');
+    $("#fc", m).onsubmit = function (e) { e.preventDefault(); var f = e.target; cerrarModal(m); run("cambiar_clave", { actual: f.a.value, nueva: f.n.value }, "Contraseña cambiada"); };
+  }
+  function vistaQRs() {
+    var html = '<div class="qrs">' + S.data.pasarelas.map(function (p) {
+      var svg = "";
+      try { var q = qrcode(0, "H"); q.addData(QR_PREFIX + p); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { svg = "QR"; }
+      return '<div class="qr">' + LOGO_H + '<div class="qr__n">Pasarela</div><div class="qr__big">' + p + '</div><div class="qr__img">' + svg + "</div><small>Escaneá con la app Pasarelas BRC para operar</small></div>";
+    }).join("") + '</div><button class="btn btn--pri btn--block mt2 no-print" onclick="window.print()">Imprimir</button>';
+    modal("Códigos QR", html);
+  }
+
+  /* ---------- modal ---------- */
+  function modal(titulo, html) {
+    var m = document.createElement("div"); m.className = "sheetm";
+    m.innerHTML = '<div class="sheetm__box" role="dialog" aria-modal="true"><div class="sheetm__grab"></div><div class="sheetm__h"><h3>' + esc(titulo) + '</h3><button class="round" style="background:#e7ecf3;color:var(--ink)" data-x>' + IC.x + "</button></div>" + html + "</div>";
+    m.addEventListener("click", function (e) { if (e.target === m || e.target.closest("[data-x]")) cerrarModal(m); });
+    document.body.appendChild(m);
+    var f = m.querySelector("input:not([readonly]):not([type=checkbox]),textarea"); if (f && window.innerWidth > 700) f.focus();
+    return m;
+  }
+  function cerrarModal(m) { if (m && m.parentNode) m.parentNode.removeChild(m); }
+
+  /* ---------- escáner QR ---------- */
+  var stream = null, raf = 0;
+  function escanear() {
+    var sc = document.createElement("div"); sc.className = "scanner";
+    sc.innerHTML = '<video playsinline muted></video><div class="scanner__mask"><div class="scanner__frame"></div></div>' +
+      '<div class="scanner__top"><b>Escanear pasarela</b><button class="round" data-close>' + IC.x + '</button></div>' +
+      '<div class="scanner__bot"><p id="smsg">Apuntá al QR pegado en la pasarela</p><label class="btn btn--cel" style="cursor:pointer">Sacar foto del QR<input type="file" accept="image/*" capture="environment" hidden id="sfoto"></label>' +
+      (jefe() ? '<div class="actions">' + S.data.pasarelas.map(function (p) { return '<button class="btn btn--sm" data-man="' + p + '">P' + p + "</button>"; }).join("") + "</div>" : "") + "</div>";
+    document.body.appendChild(sc);
+    var video = sc.querySelector("video"), canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+    function stop() { cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; sc.remove(); }
+    function ok(txt) {
+      var m = String(txt || "").trim().toUpperCase().match(/PASARELA-?(\d+)/);
+      var p = m ? m[1] : null;
+      if (!p || S.data.pasarelas.indexOf(p) < 0) { $("#smsg", sc).textContent = "Ese QR no es de una pasarela de BRC."; return false; }
+      vibrar(); stop(); S.tab = "operar"; S.pasarela = p; S.operar = true; render(); toast("Pasarela " + p + " lista para operar"); return true;
+    }
+    sc.addEventListener("click", function (e) {
+      if (e.target.closest("[data-close]")) stop();
+      var b = e.target.closest("[data-man]"); if (b) { stop(); S.tab = "operar"; S.pasarela = b.dataset.man; S.operar = true; render(); }
+    });
+    $("#sfoto", sc).onchange = function (e) {
+      var file = e.target.files[0]; if (!file) return;
+      var img = new Image(); img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, 1400 / Math.max(w, h));
+        canvas.width = Math.round(w * s); canvas.height = Math.round(h * s); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var r = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" });
+        if (!r || !ok(r.data)) $("#smsg", sc).textContent = r ? "Ese QR no es de una pasarela de BRC." : "No encontré un QR en la foto. Probá más cerca.";
+      }; img.src = URL.createObjectURL(file);
+    };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("#smsg", sc).textContent = "La cámara no está disponible. Sacá una foto del QR."; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }).then(function (st) {
+      stream = st; video.srcObject = st; video.play();
+      (function tick() {
+        if (!stream) return;
+        if (video.readyState >= 2) {
+          var w = video.videoWidth, h = video.videoHeight, s = Math.min(1, 720 / Math.max(w, h));
+          canvas.width = Math.round(w * s); canvas.height = Math.round(h * s);
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          var r = null; try { r = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts: "dontInvert" }); } catch (e) {}
+          if (r && r.data && ok(r.data)) return;
+        }
+        raf = requestAnimationFrame(tick);
+      })();
+    }).catch(function () { $("#smsg", sc).textContent = "No pude abrir la cámara. Permití el acceso o sacá una foto del QR."; });
+  }
+
+  /* ---------- timers ---------- */
+  var tmr = 0;
+  function bindTimers() {
+    clearInterval(tmr);
+    tmr = setInterval(function () {
+      Array.prototype.forEach.call(document.querySelectorAll("[data-since]"), function (el) { el.textContent = fmtMin(mins(el.dataset.since, fmtL(new Date()))); });
+    }, 15000);
+  }
+
+  /* ---------- eventos ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-tab],[data-act],[data-ver],[data-marcar],[data-edit],[data-editop],[data-pp],[data-per],[data-sp],[data-mov],[data-usr],[data-resolver]");
+    if (!t || t.closest(".sheetm") || t.closest(".scanner")) return;
+    var d = t.dataset;
+    if (d.tab) { S.tab = d.tab; if (d.tab !== "operar") { S.pasarela = null; S.operar = false; } else { S.pasarela = null; S.operar = false; } render(); window.scrollTo(0, 0); return; }
+    if (d.ver) { S.pasarela = d.ver; S.operar = false; render(); window.scrollTo(0, 0); return; }
+    if (d.marcar) { var o = opAbierta(S.pasarela); if (o) { vibrar(); run("marcar", { id: o.id, paso: d.marcar }, PASOS.filter(function (p) { return p.k === d.marcar; })[0].t + " ✓"); } return; }
+    if (d.edit) { var o2 = opAbierta(S.pasarela); if (o2) editarHora(o2, d.edit); return; }
+    if (d.editop) { editarOperacion(d.editop); return; }
+    if ("pp" in d) { S.planilla.p = d.pp; render(); return; }
+    if (d.per) { S.stats.per = d.per; render(); return; }
+    if ("sp" in d) { S.stats.p = d.sp; render(); return; }
+    if (d.mov) { S.vuelosMov = d.mov; render(); return; }
+    if (d.usr) { formUsuario((S.data.usuarios || []).filter(function (u) { return u.legajo === d.usr; })[0]); return; }
+    if (d.resolver) { run("cerrar_novedad", { id: d.resolver }, "Novedad resuelta"); return; }
+    switch (d.act) {
+      case "scan": escanear(); break;
+      case "home": S.pasarela = null; S.operar = false; render(); break;
+      case "nueva": nuevaOperacion(); break;
+      case "obs": var o3 = opAbierta(S.pasarela); if (o3) run("editar_operacion", { id: o3.id, campos: { obs: $("#obs").value } }, "Observación guardada"); break;
+      case "csv": csv(); break;
+      case "print": window.print(); break;
+      case "refvuelos": api("vuelos", { forzar: true }).then(function (r) { S.data.vuelos = r.vuelos; render(); toast("Vuelos actualizados"); }).catch(function (er) { toast(er.message, true); }); break;
+      case "novedad": formNovedad(); break;
+      case "qrs": vistaQRs(); break;
+      case "nuevousr": formUsuario(null); break;
+      case "clave": formClave(); break;
+      case "salir": run("cerrar_sesion", {}).then(function () { guardarSes(null); S.data = { yo: null }; render(); }); break;
+    }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "pd") { S.planilla.desde = e.target.value; render(); }
+    if (e.target.id === "ph") { S.planilla.hasta = e.target.value; render(); }
+    if (e.target.id === "scia") { S.stats.cia = e.target.value; render(); }
+  });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && S.data && S.data.yo && !document.querySelector(".sheetm,.scanner")) cargar(true); });
+  setInterval(function () { if (!document.hidden && S.data && S.data.yo && !document.querySelector(".sheetm,.scanner") && !S.busy) cargar(true); }, 60000);
+
+  var LOGO_H = document.getElementById("tpl-logo-h").innerHTML;
+  var LOGO_V = document.getElementById("tpl-logo-v").innerHTML;
+  if (ses()) cargar(false); else { loading(true); api("load", {}).then(function (d) { S.data = d; loading(false); render(); }).catch(function () { S.data = { yo: null }; loading(false); render(); }); }
+})();
+
+</script>
+</body>
+</html>
