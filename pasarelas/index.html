@@ -397,7 +397,7 @@ textarea.inp{min-height:84px;resize:vertical}
       '<label class="fld"><span>Legajo</span><input name="legajo" inputmode="numeric" autocomplete="username" required placeholder="Ej. 26743"></label>' +
       (primer ? '<label class="fld"><span>Nombre y apellido</span><input name="nombre" autocomplete="name" required></label>' : "") +
       '<label class="fld"><span>Contraseña</span><div class="pwd"><input name="contrasena" type="password" autocomplete="current-password" required><button type="button" id="ver">Ver</button></div></label>' +
-      '<button class="btn-main" type="submit">Ingresar</button><p class="login__err" id="lerr"></p></form>' +
+      '<button class="btn-main" type="submit">Ingresar</button><p class="login__err" id="lerr"></p><p class="login__help" style="text-align:center;font-size:13px;opacity:.75;margin-top:14px">¿Olvidaste tu contraseña? Pedile al administrador que te asigne una nueva.</p></form>' +
       '<p class="login__foot">Aeropuerto Internacional Tte. Luis Candelaria · San Carlos de Bariloche</p></div></section>';
     $("#ver").onclick = function () { var i = $('#flogin [name="contrasena"]'); i.type = i.type === "password" ? "text" : "password"; this.textContent = i.type === "password" ? "Ver" : "Ocultar"; };
     $("#flogin").onsubmit = function (e) {
