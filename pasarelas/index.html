@@ -328,24 +328,94 @@ textarea.inp{min-height:84px;resize:vertical}
       var t = setTimeout(function () { rej(new Error("La conexión tardó demasiado.")); }, 45000);
       fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion: accion, input: input }), redirect: "follow" })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-        .then(function (r) { clearTimeout(t); if (r.outcome === "saved") res(r.data); else rej(new Error(r.refusal || "No se pudo guardar.")); })
+        .then(function (r) { clearTimeout(t); if (r.outcome === "saved") res(r.data); else { var er = new Error(r.refusal || "No se pudo guardar."); er.refusal = true; rej(er); } })
         .catch(function (e) { clearTimeout(t); rej(e); });
     });
   }
+  /* ---------- sin señal: cola local ---------- */
+  var LQ = "pasarelas-brc-cola", LD = "pasarelas-brc-datos";
+  var OFFLINE_OK = { marcar: 1, abrir_operacion: 1, agregar_novedad: 1 };
+  function cola() { try { return JSON.parse(localStorage.getItem(LQ) || "[]"); } catch (e) { return []; } }
+  function guardarCola(q) { try { localStorage.setItem(LQ, JSON.stringify(q)); } catch (e) {} }
+  function guardarDatos(d) { try { if (d && d.yo) localStorage.setItem(LD, JSON.stringify(d)); } catch (e) {} }
+  function datosGuardados() { try { var d = JSON.parse(localStorage.getItem(LD) || "null"); return d && d.yo ? d : null; } catch (e) { return null; } }
+  function esRed(e) { return !(e && e.refusal); }
+  function aplicar(it) {
+    if (!S.data || !S.data.yo) return;
+    var yo = S.data.yo, inp = it.input, L = S.data.operaciones = S.data.operaciones || [];
+    if (it.accion === "abrir_operacion") {
+      if (L.some(function (o) { return o.id === inp.id; })) return;
+      var o = { id: inp.id, seq: "999999", fecha: it.t.slice(0, 10), pasarela: inp.pasarela, estado: "abierta", creado: it.t, creado_por: yo.legajo, pendiente: true };
+      ["cia", "vuelo", "origen", "sta", "avion", "matricula", "cia_sal", "vuelo_sal", "destino", "std", "obs"].forEach(function (k) { o[k] = String(inp[k] || "").toUpperCase(); });
+      ["block_on", "autonivel", "abre_puertas", "inicio_desacople", "push_back", "leg_acople", "ini_acople", "leg_desacople", "ini_desacople"].forEach(function (k) { o[k] = ""; });
+      o.obs = inp.obs || ""; L.unshift(o);
+    } else if (it.accion === "marcar") {
+      var x = L.filter(function (o) { return o.id === inp.id; })[0]; if (!x) return;
+      var h = inp.borrar ? "" : inp.hora; x[inp.paso] = h; x.pendiente = true;
+      var ac = ["block_on", "autonivel", "abre_puertas"].indexOf(inp.paso) >= 0;
+      if (h && ac && !x.leg_acople) { x.leg_acople = yo.legajo; x.ini_acople = yo.iniciales; }
+      if (h && !ac && !x.leg_desacople) { x.leg_desacople = yo.legajo; x.ini_desacople = yo.iniciales; }
+      if (inp.paso === "push_back") x.estado = h ? "cerrada" : "abierta";
+    } else if (it.accion === "agregar_novedad") {
+      var N = S.data.novedades = S.data.novedades || [];
+      if (!N.some(function (n) { return n.id === inp.id; })) N.unshift({ id: inp.id, ts: it.t, pasarela: inp.pasarela, tipo: inp.tipo, texto: inp.texto, legajo: yo.legajo, iniciales: yo.iniciales, estado: "abierta", fuera_servicio: inp.fuera_servicio ? "1" : "", pendiente: true });
+    }
+  }
+  function reaplicar() { cola().forEach(aplicar); }
+  function encolar(accion, input) {
+    var inp = Object.assign({}, input); delete inp.sid; delete inp.secreto;
+    var it = { accion: accion, input: inp, t: fmtL(new Date()) };
+    var q = cola(); q.push(it); guardarCola(q); aplicar(it); render();
+  }
+  var sincronizando = false;
+  function sincronizar() {
+    if (sincronizando || !ses()) return Promise.resolve();
+    var q = cola(); if (!q.length) return Promise.resolve();
+    sincronizando = true;
+    var subidos = 0;
+    function paso() {
+      var q2 = cola(); if (!q2.length) return Promise.resolve(true);
+      var it = q2[0];
+      return api(it.accion, it.input).then(function () {
+        subidos++; guardarCola(cola().slice(1)); return paso();
+      }, function (e) {
+        if (e && e.refusal) { guardarCola(cola().slice(1)); toast("No se pudo subir: " + e.message, true); return paso(); }
+        return false;
+      });
+    }
+    return paso().then(function (todo) {
+      sincronizando = false;
+      if (subidos) { toast(todo ? "Sincronizado: " + subidos + " registro" + (subidos > 1 ? "s" : "") + " subido" + (subidos > 1 ? "s" : "") : "Subidos " + subidos + ", quedan pendientes"); return cargar(true, true); }
+    });
+  }
   function run(accion, input, okMsg) {
+    if (OFFLINE_OK[accion]) {
+      input = Object.assign({}, input);
+      if (accion === "marcar" && !input.hora && !input.borrar) input.hora = fmtL(new Date());
+      if (cola().length) { encolar(accion, input); if (okMsg) toast(okMsg + " · se sube al volver la señal"); sincronizar(); return Promise.resolve(S.data); }
+    }
     if (S.busy) return Promise.resolve(null);
     S.busy = true;
     return api(accion, input).then(function (d) {
       S.busy = false;
       if (d && d.yo === null) { S.data = d; guardarSes(null); render(); return null; }
       if (d && d.vuelos == null && S.data) d.vuelos = S.data.vuelos;
-      S.data = d; render(); if (okMsg) toast(okMsg); return d;
-    }).catch(function (e) { S.busy = false; toast(e.message, true); return null; });
+      S.data = d; guardarDatos(d); reaplicar(); render(); if (okMsg) toast(okMsg); return d;
+    }).catch(function (e) {
+      S.busy = false;
+      if (OFFLINE_OK[accion] && esRed(e) && S.data && S.data.yo) { encolar(accion, input); toast("Sin señal: guardado en el celular. Se sube solo cuando vuelva la conexión."); return S.data; }
+      toast(e.message, true); return null;
+    });
   }
-  function cargar(silencioso) {
+  function cargar(silencioso, sinSync) {
     if (!silencioso) loading(true);
-    return api("load", {}).then(function (d) { S.data = d; loading(false); render(); })
-      .catch(function (e) { loading(false); if (!S.data) { S.data = { yo: null }; render(); } toast("Sin conexión: " + e.message, true); });
+    if (!sinSync && cola().length) return sincronizar().then(function () { if (cola().length) { loading(false); if (!S.data) { S.data = datosGuardados() || { yo: null }; reaplicar(); } render(); } else if (!S.data || !silencioso) return cargar(silencioso, true); });
+    return api("load", {}).then(function (d) { S.data = d; guardarDatos(d); reaplicar(); loading(false); render(); })
+      .catch(function (e) {
+        loading(false);
+        if (!S.data || !S.data.yo) { var g = datosGuardados(); if (g && ses()) { S.data = g; reaplicar(); render(); toast("Sin señal: mostrando los últimos datos guardados", true); return; } if (!S.data) { S.data = { yo: null }; render(); } }
+        if (!silencioso) toast("Sin conexión: " + e.message, true);
+      });
   }
   function loading(on) { var l = $("#loading"); if (l) l.hidden = !on; }
 
@@ -363,7 +433,7 @@ textarea.inp{min-height:84px;resize:vertical}
     var d = parseL(S.data.ahora || fmtL(new Date()));
     var saludo = d && d.getHours() < 12 ? "Buen día" : d && d.getHours() < 20 ? "Buenas tardes" : "Buenas noches";
     var head = '<header class="top no-print"><div class="top__row"><div class="top__brand">' + LOGO_H + '<span class="top__app">Pasarelas BRC</span></div>' +
-      '<div class="top__me"><div class="avatar">' + esc(y.iniciales) + "</div></div></div>" +
+      '<div class="top__me">' + (cola().length ? '<span class="pill pill--warn" style="margin-right:8px">' + cola().length + " sin subir</span>" : "") + '<div class="avatar">' + esc(y.iniciales) + "</div></div></div>" +
       (S.tab === "operar" && !S.pasarela ? '<p class="top__hello">' + saludo + ", " + esc(String(y.nombre).split(" ")[0]) + '</p><p class="top__date">' + esc(cap(fmtFechaLarga(hoy()))) + " · Aeropuerto Bariloche</p>" : "") + "</header>";
     var nav = '<nav class="nav no-print">' + [["operar", "Operar", IC.op], ["planilla", "Planilla", IC.sheet], ["stats", "Estadísticas", IC.stats], ["vuelos", "Vuelos", IC.plane], ["mas", "Más", IC.more]].filter(function (n) { return n[0] !== "stats" || jefe(); }).map(function (n) {
       return '<button data-tab="' + n[0] + '" aria-current="' + (S.tab === n[0]) + '">' + n[2] + "<span>" + n[1] + "</span></button>";
@@ -865,7 +935,7 @@ textarea.inp{min-height:84px;resize:vertical}
       case "qrs": vistaQRs(); break;
       case "nuevousr": formUsuario(null); break;
       case "clave": formClave(); break;
-      case "salir": run("cerrar_sesion", {}).then(function () { guardarSes(null); S.data = { yo: null }; render(); }); break;
+      case "salir": if (cola().length && !confirm("Tenés " + cola().length + " registros sin subir. Si cerrás sesión se pierden. ¿Cerrar igual?")) break; run("cerrar_sesion", {}).then(function () { guardarSes(null); guardarCola([]); try { localStorage.removeItem(LD); } catch (e) {} S.data = { yo: null }; render(); }); break;
     }
   });
   document.addEventListener("change", function (e) {
@@ -873,6 +943,9 @@ textarea.inp{min-height:84px;resize:vertical}
     if (e.target.id === "ph") { S.planilla.hasta = e.target.value; render(); }
     if (e.target.id === "scia") { S.stats.cia = e.target.value; render(); }
   });
+  window.addEventListener("online", function () { sincronizar(); });
+  setInterval(function () { if (cola().length && navigator.onLine !== false) sincronizar(); }, 20000);
+  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && S.data && S.data.yo && !document.querySelector(".sheetm,.scanner")) cargar(true); });
   setInterval(function () { if (!document.hidden && S.data && S.data.yo && !document.querySelector(".sheetm,.scanner") && !S.busy) cargar(true); }, 60000);
 
